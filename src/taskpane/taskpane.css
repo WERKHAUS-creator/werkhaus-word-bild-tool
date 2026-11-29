@@ -1066,54 +1066,6 @@ body {
   margin: 0 auto;
 }
 
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 1px 3px rgba(20, 37, 64, 0.04);
-}
-
-.app-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: #185abd;
-  color: #ffffff;
-  font-size: 21px;
-  font-weight: 700;
-  font-family: Georgia, serif;
-  box-shadow: inset -5px 0 0 rgba(0, 0, 0, 0.09);
-}
-
-.app-identity { min-width: 0; }
-.app-eyebrow {
-  margin-bottom: 2px;
-  color: var(--color-brand-green);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-.app-identity h1 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-.app-identity p {
-  margin: 2px 0 0;
-  color: var(--color-muted);
-  font-size: 11px;
-}
-
 .section {
   padding: 12px;
   margin-bottom: 10px;
@@ -1229,7 +1181,6 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--wk-primary); }
 .caption-input { min-height: 92px; }
 
 @media (max-width: 540px) {
-  .app-header { padding: 11px 12px; }
   .section-global-actions .section-header { flex-wrap: wrap; }
   .section-global-actions .section-header-actions { justify-content: flex-start; }
   .image-card { gap: 9px; }
@@ -1267,7 +1218,6 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--wk-primary); }
     --wk-secondary: #c0d8f6;
     --wk-secondary-border: #505965;
   }
-  .app-eyebrow { color: #78c897; }
   #pickFolderButton, .bulk-actions #insertSelectedCaptionButton {
     background: #2664ba;
     border-color: #2664ba;
@@ -1277,5 +1227,5 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--wk-primary); }
     border-color: #3474cd;
   }
   #clearImagesButton { color: #f19a9a; }
-  .app-header, .section, .image-card { box-shadow: none; }
+  .section, .image-card { box-shadow: none; }
 }

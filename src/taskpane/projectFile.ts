@@ -1401,9 +1401,8 @@ function isCurrentProjectFormat(raw: Record<string, unknown>): boolean {
 }
 
 function isDocumentationFormat(raw: Record<string, unknown>): boolean {
-  return typeof raw.folder === "string" &&
-    typeof raw.schemaVersion === "number" &&
-    Array.isArray(raw.images) &&
+  return Array.isArray(raw.images) &&
+    (raw.images.length > 0 || raw.schemaVersion !== undefined) &&
     raw.images.every((image) => image && typeof image === "object" && typeof image.path === "string");
 }
 
@@ -1412,7 +1411,7 @@ function convertDocumentationProjectFile(raw: Record<string, unknown>): Bilddate
   const images = raw.images as Array<Record<string, unknown>>;
   const sorted = images.map((image, index) => ({ image, index }))
     .sort((a, b) => (normalizeNumber(a.image.order, a.index) - normalizeNumber(b.image.order, b.index)) || a.index - b.index);
-  project.image_folder = raw.folder as string;
+  project.image_folder = typeof raw.folder === "string" ? raw.folder : undefined;
   project.sortMode = "custom";
   project.ui.sort_mode = "custom";
   project.ui.show_captions = true;

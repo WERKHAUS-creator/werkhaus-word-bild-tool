@@ -99,7 +99,9 @@ export async function importImageFiles(
       }
 
       const dataUrl = await readFileAsDataUrl(file);
-      const dimensions = await getImageDimensions(dataUrl);
+      const base64 = dataUrlToBase64(dataUrl);
+      const imageDataUrl = `data:${getImageMimeType(file)};base64,${base64}`;
+      const dimensions = await getImageDimensions(imageDataUrl);
       const stored = persistence.getMeta(hashHex);
       const migratedLegacyCaption =
         hasLegacyHashEntries && !hasCaption(stored)
@@ -119,6 +121,16 @@ export async function importImageFiles(
           ? effectiveStored.position
           : nextItems.length + 1;
 
+      let previewUrl = imageDataUrl;
+      if (typeof URL.createObjectURL === "function") {
+        try {
+          previewUrl = URL.createObjectURL(
+            new Blob([file], { type: getImageMimeType(file) })
+          );
+        } catch {
+          // Manche Office-WebViews unterstuetzen Blob-URLs nicht.
+        }
+      }
       nextItems.push({
         id: createId(),
         key,
@@ -126,8 +138,8 @@ export async function importImageFiles(
         relativePath: getFileRelativePath(file),
         lastModified: file.lastModified,
         size: file.size,
-        base64: dataUrlToBase64(dataUrl),
-        previewUrl: dataUrl,
+        base64,
+        previewUrl,
         hash: hashHex,
         caption: effectiveStored.caption || "",
         position: pos,
@@ -170,6 +182,16 @@ export async function importImageFiles(
     failedFileNames,
     items: nextItems,
   };
+}
+
+export function getImageMimeType(file: Pick<File, "name" | "type">): string {
+  const extension = file.name.toLowerCase().split(".").pop();
+  const byExtension: Record<string, string> = {
+    jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+    webp: "image/webp", tif: "image/tiff", tiff: "image/tiff",
+    gif: "image/gif", bmp: "image/bmp",
+  };
+  return byExtension[extension || ""] || file.type || "application/octet-stream";
 }
 
 function createId(): string {

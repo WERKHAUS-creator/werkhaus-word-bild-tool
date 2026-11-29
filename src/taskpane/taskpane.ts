@@ -1,5 +1,5 @@
 import type { CaptionMode, ImageItem, SortMode } from "./types";
-import { IMAGE_FILE_INPUT_ACCEPT, importImageFiles } from "./importImages";
+import { IMAGE_FILE_INPUT_ACCEPT, getImageMimeType, importImageFiles } from "./importImages";
 import { createTaskpanePersistence } from "./persistence";
 import {
   type BilddatenProjectFile,
@@ -13,6 +13,7 @@ import {
   getSuggestedProjectFileName,
   matchProjectImagesToItems,
   parseBilddatenProjectFile,
+  validateProjectJson,
   serializeBilddatenProjectFile,
 } from "./projectFile";
 import { insertSingleImageAtSelection } from "./wordInsert";
@@ -942,11 +943,16 @@ function initTaskpane() {
   }
 
   async function loadProjectFromText(rawText: string, sourceLabel: string): Promise<void> {
-    const projectParseResult = parseBilddatenProjectFile(rawText);
-    if (!projectParseResult) {
-      setStatus(`${sourceLabel}: ${PROJECT_FILE_NAME} konnte nicht gelesen werden.`);
+    const validation = validateProjectJson(rawText);
+    if (!validation.valid || !validation.projectFile) {
+      setStatus(`${sourceLabel}: ${validation.errors.join(" ") || "Projektdatei konnte nicht gelesen werden."}`);
       return;
     }
+    const projectParseResult = {
+      projectFile: validation.projectFile,
+      format: validation.format,
+      warnings: validation.warnings,
+    };
 
     const result = applyProjectFileToLoadedImages(projectParseResult.projectFile);
     projectAutoSaveDirty = false;
@@ -967,7 +973,7 @@ function initTaskpane() {
       await loadProjectFromText(rawText, sourceLabel);
     } catch (error) {
       console.error("Fehler beim Laden der Projektdatei:", error);
-      setStatus(`${sourceLabel}: ${PROJECT_FILE_NAME} konnte nicht gelesen werden.`);
+      setStatus(`${sourceLabel}: Datei konnte nicht gelesen werden.`);
     }
   }
 
@@ -1322,9 +1328,16 @@ function initTaskpane() {
 
       const preview = document.createElement("img");
       preview.className = "image-preview";
-      preview.src = item.previewUrl;
       preview.alt = item.name;
       preview.draggable = false;
+      preview.addEventListener("error", () => {
+        if (preview.src.startsWith("blob:")) {
+          preview.src = `data:${getImageMimeType({ name: item.name, type: "" })};base64,${item.base64}`;
+        } else {
+          setStatus(`Vorschau für ${item.name} konnte nicht angezeigt werden. Bitte Bildformat prüfen.`);
+        }
+      });
+      preview.src = item.previewUrl;
 
       previewWrap.appendChild(preview);
 
