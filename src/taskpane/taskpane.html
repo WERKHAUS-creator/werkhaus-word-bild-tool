@@ -26,12 +26,21 @@
   </head>
   <body>
     <main class="container">
+      <header class="app-header">
+        <div class="app-icon" aria-hidden="true">W</div>
+        <div class="app-identity">
+          <div class="app-eyebrow">WERKHAUS · WORD</div>
+          <h1>Word &amp; Bild</h1>
+          <p>Bilder verwalten und in Word einfügen</p>
+        </div>
+      </header>
+
       <section class="section section-global-actions">
         <div class="section-header">
-          <h2>Globale Steuerung</h2>
+          <h2>Bereiche</h2>
           <div class="section-header-actions">
-            <button id="expandAllSectionsButton" type="button">Alle einblenden</button>
-            <button id="collapseAllSectionsButton" type="button">Alle ausblenden</button>
+            <button id="expandAllSectionsButton" type="button">Alle öffnen</button>
+            <button id="collapseAllSectionsButton" type="button">Alle schließen</button>
           </div>
         </div>
       </section>
@@ -49,7 +58,7 @@
           ></button>
         </div>
         <div class="section-body">
-          <p class="import-help">Bildordner aus der WERKHAUS Bilddokumentation öffnen. Die gespeicherte Reihenfolge, Bildnummer und Beschriftung werden übernommen.</p>
+          <p class="import-help">Öffnen Sie einen Bildordner. Reihenfolge, Bildnummern und Beschriftungen aus der Bilddokumentation werden übernommen.</p>
           <div class="toolbar-row button-bar">
             <button id="pickFolderButton" type="button">Bildordner öffnen</button>
             <button id="pickFilesButton" type="button">Einzelbilder</button>
@@ -113,7 +122,7 @@
 
           <div class="status-inline">
             <div class="status-inline-label">Status</div>
-            <div id="statusMessage" class="status-box">Bereit. Bildordner laden oder JSON öffnen.</div>
+            <div id="statusMessage" class="status-box" role="status" aria-live="polite">Bereit. Bildordner laden oder JSON öffnen.</div>
           </div>
 
           <input
@@ -127,7 +136,7 @@
 
       <section class="section collapsible-section" data-section-key="view">
         <div class="section-header">
-          <h2>Ansicht / Sortierung / Auswahl</h2>
+          <h2>Ansicht &amp; Auswahl</h2>
           <button
             type="button"
             class="section-toggle"

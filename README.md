@@ -2,6 +2,8 @@
 
 Office-Add-in für Microsoft Word zur Bildverwaltung, Beschriftung und Bilddokumentation.
 
+Die Taskpane-Oberfläche nutzt ein kompaktes Layout für Word auf macOS und Windows, mit Word-Blau für Hauptaktionen, WERKHAUS-Grün als Kennfarbe sowie Hell- und Dunkelmodus.
+
 ## Zweck der Projektdatei
 
 Die Datei `werkhaus_bilddaten.json` ist die zentrale Projektdatenbank pro Bildordner.
