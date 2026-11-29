@@ -72,7 +72,6 @@ if (!packageLock.packages || !packageLock.packages[""] || packageLock.packages["
   throw new Error("package-lock.json package version ist nicht synchron.");
 }
 
-assertContains(taskpane, `class="app-version">${packageVersion}</strong>`, "src/taskpane/taskpane.html");
 assertContains(support, `<span class="version">Version ${packageVersion}</span>`, "src/support/support.html");
 assertContains(support, `WERKHAUS Word &amp; Bild · Version ${packageVersion}</footer>`, "src/support/support.html");
 assertContains(projectFileSource, `const DEFAULT_TOOL_VERSION = "${packageVersion}";`, "src/taskpane/projectFile.ts");

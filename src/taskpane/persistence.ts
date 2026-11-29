@@ -85,7 +85,7 @@ export function createTaskpanePersistence(): TaskpanePersistence {
 
   function getCollapsedSections(): string[] {
     if (!Array.isArray(taskpaneSettingsStore.collapsedSections)) {
-      return ["about"];
+      return [];
     }
     return taskpaneSettingsStore.collapsedSections.filter((sectionKey): sectionKey is string => {
       return typeof sectionKey === "string" && sectionKey.length > 0;
