@@ -362,6 +362,17 @@ function initTaskpane() {
         setSectionCollapsed(sectionKey, collapsed);
       });
     });
+
+    getCollapsibleSections().forEach((section) => {
+      const header = section.querySelector<HTMLElement>(".section-header");
+      const sectionKey = getSectionKey(section);
+      if (!header || !sectionKey) return;
+      header.classList.add("section-header-clickable");
+      header.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("button, a, input, select")) return;
+        setSectionCollapsed(sectionKey, !section.classList.contains("is-collapsed"));
+      });
+    });
   }
 
   function parseExifTimestamp(rawValue?: string): number | null {
@@ -1026,11 +1037,13 @@ function initTaskpane() {
     }
 
     if (toggleInfoButton) {
-      toggleInfoButton.textContent = "Bild Infos";
+      toggleInfoButton.textContent = "Infos";
+      toggleInfoButton.setAttribute("aria-pressed", String(showInfo));
     }
 
     if (toggleCaptionButton) {
-      toggleCaptionButton.textContent = "Beschriftung";
+      toggleCaptionButton.textContent = "Beschriften";
+      toggleCaptionButton.setAttribute("aria-pressed", String(showCaptions));
     }
   }
 

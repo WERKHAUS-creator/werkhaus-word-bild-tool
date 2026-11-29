@@ -24,6 +24,8 @@
       .subtle { color: var(--muted); }
       .version { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--tint); color: var(--accent); font-size: 12px; font-weight: 600; }
       .help-links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; }
+      .help-links a { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-weight: 600; text-decoration: none; }
+      .help-links a:hover { background: var(--tint); }
       .note { padding: 10px 12px; background: var(--tint); border-radius: 8px; }
       footer { padding: 8px 4px; color: var(--muted); font-size: 12px; }
       @media (prefers-color-scheme: dark) { :root { --page: #1d2228; --surface: #252a31; --text: #f1f3f6; --muted: #b3bdc9; --border: #414a55; --accent: #91bbff; --tint: #303d50; } }
@@ -34,7 +36,7 @@
       <header>
         <h1>Hilfe &amp; Informationen</h1>
         <p class="subtle">WERKHAUS Word &amp; Bild</p>
-        <span class="version">Version 1.0.0.11</span>
+        <span class="version">Version 1.0.0.12</span>
         <nav class="help-links" aria-label="Schnellzugriff">
           <a href="#start">Kurzanleitung</a><a href="#bilddaten">Bilddaten</a>
           <a href="#probleme">Fehlerbehebung</a><a href="#kontakt">Kontakt</a>
@@ -52,7 +54,8 @@
       <section id="bilddaten">
         <h2>Bilddokumentation und Projektdatei</h2>
         <p>Beim Öffnen eines Bildordners übernimmt das Tool nach Möglichkeit die Datei <strong>werkhaus_bilddokumentation3.json</strong> mit Reihenfolge, Bildnummern, Auswahl und Beschriftungen.</p>
-        <p>Word speichert Änderungen in <strong>werkhaus_bilddaten.json</strong>. Ist diese Datei im Ordner vorhanden, hat sie beim erneuten Öffnen Vorrang. Über <strong>JSON / Bilddokumentation laden</strong> können Sie eine Datei gezielt auswählen.</p>
+        <p>Im Bereich <strong>Bilddaten</strong> speichert <strong>Speichern</strong> den Projektstand in <strong>werkhaus_bilddaten.json</strong> oder exportiert ihn als Datei. <strong>Laden</strong> öffnet eine gespeicherte JSON-Datei, auch aus der Bilddokumentation. <strong>Infos</strong> und <strong>Beschriften</strong> blenden die entsprechenden Felder in der Bildliste ein oder aus.</p>
+        <p>Ist eine Word-Projektdatei im Bildordner vorhanden, hat sie beim erneuten Öffnen Vorrang.</p>
         <p class="note">Die Statuszeile im Add-in nennt die Zahl der übernommenen Bilder und meldet nicht zugeordnete Einträge.</p>
       </section>
       <section id="probleme">
@@ -69,7 +72,7 @@
         <p>Beschreiben Sie den Arbeitsschritt, die Meldung in der Statuszeile und das erwartete Ergebnis. Ein Screenshot und die oben angezeigte Version helfen bei der Eingrenzung.</p>
         <p><a href="mailto:hubenschmid@wh-ai.de?subject=WERKHAUS%20Word%20%26%20Bild%20Support">E-Mail an den Support</a></p>
       </section>
-      <footer>WERKHAUS Word &amp; Bild · Version 1.0.0.11</footer>
+      <footer>WERKHAUS Word &amp; Bild · Version 1.0.0.12</footer>
     </main>
   </body>
 </html>

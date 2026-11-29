@@ -177,7 +177,7 @@ body {
 }
 
 .section-toggle[aria-expanded="false"]::before {
-  transform: rotate(180deg);
+  transform: rotate(0deg);
 }
 
 .section-toggle:hover,
@@ -1035,6 +1035,8 @@ input[type="number"].pos-input {
 .section-about:not(.is-collapsed) .section-header { margin-bottom: 10px; }
 .section-about p { margin-bottom: 7px; }
 .section-about strong { color: var(--color-text); }
+.section-header-clickable { cursor: pointer; }
+.section-header-clickable:hover h2 { color: var(--wk-primary-dark); }
 .about-note { line-height: 1.4; }
 .support-link {
   display: inline-flex;
@@ -1134,6 +1136,23 @@ body {
   box-shadow: 0 1px 1px rgba(20, 37, 64, 0.025);
 }
 .button-bar button { flex-basis: 112px; }
+.data-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.data-actions > button {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--button-height);
+  margin: 0;
+  white-space: nowrap;
+}
+.data-actions > button[aria-pressed="true"] {
+  color: var(--wk-primary-dark);
+  border-color: var(--color-focus);
+  background: var(--color-active);
+}
 #pickFolderButton, .bulk-actions #insertSelectedCaptionButton {
   background: var(--wk-primary);
   border-color: var(--wk-primary);
@@ -1201,6 +1220,7 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--wk-primary); }
 .caption-input { min-height: 92px; }
 
 @media (max-width: 540px) {
+  .data-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-global-actions .section-header { flex-wrap: wrap; }
   .section-global-actions .section-header-actions { justify-content: flex-start; }
   .image-card { gap: 9px; }

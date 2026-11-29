@@ -13,7 +13,7 @@ automatisch mitgeführt, wenn ein schreibbarer Ordnerhandle verfügbar ist.
 ## Verhalten beim Laden eines Bildordners
 
 - Die Bilddokumentation speichert `werkhaus_bilddokumentation3.json`. Diese Datei wird beim Öffnen des Bildordners ebenfalls erkannt und als Quelle für Reihenfolge, explizite Bildnummern, Auswahl und Beschriftungen übernommen.
-- Eine vorhandene `werkhaus_bilddaten.json` des Word-Tools hat Vorrang, damit spätere Änderungen in Word erhalten bleiben. Der Button „JSON / Bilddokumentation laden“ kann die Dokumentation jederzeit gezielt erneut einlesen.
+- Eine vorhandene `werkhaus_bilddaten.json` des Word-Tools hat Vorrang, damit spätere Änderungen in Word erhalten bleiben. Im Bereich „Bilddaten“ öffnet „Laden“ eine JSON-Datei der Bilddokumentation oder des Word-Tools gezielt erneut.
 - Das Word-Tool speichert seinen Stand weiterhin als eigene `werkhaus_bilddaten.json`; die Quelldatei der Bilddokumentation wird dabei nicht überschrieben.
 - Wenn im Ordner eine `werkhaus_bilddaten.json` vorhanden ist, wird sie automatisch erkannt und geladen.
 - Die Bilder aus dem Ordner werden mit den Daten aus der Projektdatei zusammengeführt.
