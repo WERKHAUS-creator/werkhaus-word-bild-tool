@@ -81,8 +81,13 @@ npm run build
 npm run validate:dev
 npm run validate:prod
 npm run check:manifests
+npm run version:next
 npm run lint
 ```
+
+## Versionierung
+
+Bei jeder freigegebenen Änderung `npm run version:next` **einmal** ausführen. Der Befehl erhöht die vierte Versionsstelle um eins und aktualisiert `package.json`, `package-lock.json`, beide Manifeste, die Versionsanzeige im Aufgabenbereich und auf der Supportseite sowie die Versionskennung in der Projektdatei. `npm run check:manifests` prüft, ob alle Angaben übereinstimmen; die Azure-Build-Pipeline führt diese Prüfung ebenfalls aus. Ein normaler lokaler Start oder Build erhöht die Version nicht.
 
 ## Lokal ansehen
 

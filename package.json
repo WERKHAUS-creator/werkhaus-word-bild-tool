@@ -1,6 +1,6 @@
 {
   "name": "werkhaus-word-bild",
-  "version": "1.0.0.10",
+  "version": "1.0.0.11",
   "license": "MIT",
   "config": {
     "app_to_debug": "word",
@@ -13,6 +13,7 @@
     "repair:deps": "rm -rf node_modules package-lock.json && npm install",
     "doctor": "npm run repair:bin && npm run check:manifests && npm run validate:local && npm run validate:production && npm run lint && npm run build",
     "check:manifests": "node scripts/check-manifests.js",
+    "version:next": "node scripts/bump-version.js",
     "build": "node ./node_modules/webpack/bin/webpack.js --mode production && cp dist/taskpane.html dist/index.html",
     "build:production": "node ./node_modules/webpack/bin/webpack.js --mode production && cp dist/taskpane.html dist/index.html",
     "build:dev": "node ./node_modules/webpack/bin/webpack.js --mode development",

@@ -84,11 +84,12 @@ export function createTaskpanePersistence(): TaskpanePersistence {
   }
 
   function getCollapsedSections(): string[] {
-    return Array.isArray(taskpaneSettingsStore.collapsedSections)
-      ? taskpaneSettingsStore.collapsedSections.filter((sectionKey): sectionKey is string => {
-          return typeof sectionKey === "string" && sectionKey.length > 0;
-        })
-      : [];
+    if (!Array.isArray(taskpaneSettingsStore.collapsedSections)) {
+      return ["about"];
+    }
+    return taskpaneSettingsStore.collapsedSections.filter((sectionKey): sectionKey is string => {
+      return typeof sectionKey === "string" && sectionKey.length > 0;
+    });
   }
 
   function getMetaKeys(): string[] {
