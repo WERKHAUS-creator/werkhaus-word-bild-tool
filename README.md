@@ -84,7 +84,9 @@ npm run lint
 
 ## Lokal ansehen
 
-Im Terminal in diesen Projektordner wechseln. Falls die Abhängigkeiten fehlen, einmal `npm ci` ausführen. Ein Befehl startet den lokalen Server und öffnet Word mit dem Testmanifest:
+Empfohlen: `bash ./Word-Bild-Lokal.command` in diesem NAS-Projektordner ausführen. Das Skript klont den Quellstand aus dem Git-Repository auf den Mac nach `~/WERKHAUS-Entwicklung/WH-Word-Bild-Tool`, installiert dort bei Bedarf die Pakete und startet Word sowie den lokalen Browser. Spätere Starts holen neue Änderungen vom NAS.
+
+Alternativ direkt im lokalen Projektordner starten:
 
 ```bash
 npm run start:local
@@ -92,7 +94,11 @@ npm run start:local
 
 Die Oberfläche ist dann unter `https://localhost:3001/taskpane.html` zu sehen. Das Einfügen von Bildern benötigt Word. Beim ersten Start gegebenenfalls das lokale Entwicklerzertifikat bestätigen. Zum Beenden `npm run stop:local` verwenden.
 
-Alternativ `bash ./Word-Bild-Lokal.command` ausführen; das Skript startet Word und öffnet die Vorschau im Browser. `npm run dev-server` startet nur den Browser-Server ohne Word.
+`npm run dev-server` startet nur den Browser-Server ohne Word. Das Startskript benötigt Git, Node.js und npm auf dem Mac.
+
+## Git auf dem Synology NAS
+
+Der Quellcode liegt in einem Git-Repository im Projektordner. Die Gegenstelle `nas` verweist auf `../Git-Repositories/WH-Word-Bild-Tool.git` auf derselben NAS-Freigabe. `node_modules/` und `dist/` sind ausgeschlossen. Für neue Änderungen: im Projektordner `git add`, `git commit` und `git push nas main` ausführen. Das lokale Startskript holt anschließend die Änderungen in seine Mac-Kopie.
 
 ## Struktur
 
