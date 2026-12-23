@@ -3,7 +3,6 @@ const os = require("os");
 const path = require("path");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
-const webpack = require("webpack");
 
 async function getHttpsOptions() {
   const certDirectory = path.join(os.homedir(), ".office-addin-dev-certs");
@@ -68,13 +67,6 @@ module.exports = async (env, options) => {
       ],
     },
     plugins: [
-      new webpack.DefinePlugin({
-        __BUILD_INFO__: JSON.stringify({
-          version: require("./package.json").version,
-          kind: dev ? "Test" : "Produktiv",
-          time: new Date().toISOString(),
-        }),
-      }),
       new HtmlWebpackPlugin({
         filename: "taskpane.html",
         template: "./src/taskpane/taskpane.html",
