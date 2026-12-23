@@ -158,3 +158,34 @@ test("duplicate filenames match by relative path before colliding keys", () => {
   assert.equal(matches.matches[0].image.caption, "Nord");
   assert.equal(matches.matches[1].itemIndex, 0);
 });
+
+
+test("duplicate filenames use file metadata before a colliding key", () => {
+  const project = buildBilddatenProjectFile([
+    { ...item("same.jpg", { relativePath: "", size: 101, lastModified: 201 }), caption: "Nord" },
+    { ...item("same.jpg", { relativePath: "", size: 202, lastModified: 302 }), caption: "Süd" },
+  ], "custom");
+  const items = [
+    item("same.jpg", { relativePath: "", size: 202, lastModified: 302 }),
+    item("same.jpg", { relativePath: "", size: 101, lastModified: 201 }),
+  ];
+  const matches = matchProjectImagesToItems(project, items);
+  assert.equal(matches.matches.length, 2);
+  assert.equal(matches.matches[0].itemIndex, 1);
+  assert.equal(matches.matches[1].itemIndex, 0);
+});
+
+test("ambiguous duplicates without a stable path remain unmatched", () => {
+  const project = buildBilddatenProjectFile([
+    { ...item("same.jpg", { relativePath: "", fullPath: "/project/same.jpg" }), caption: "Nord" },
+    { ...item("same.jpg", { relativePath: "", fullPath: "/project/same.jpg" }), caption: "Süd" },
+  ], "custom");
+  const items = [
+    item("same.jpg", { relativePath: "", fullPath: "/project/same.jpg" }),
+    item("same.jpg", { relativePath: "", fullPath: "/project/same.jpg" }),
+  ];
+  const matches = matchProjectImagesToItems(project, items);
+  assert.equal(matches.matches.length, 0);
+  assert.equal(matches.unmatchedProjectImages.length, 2);
+  assert.equal(matches.unmatchedItemIndexes.length, 2);
+});
