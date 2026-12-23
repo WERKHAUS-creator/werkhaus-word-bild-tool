@@ -124,9 +124,7 @@ export async function importImageFiles(
       let previewUrl = imageDataUrl;
       if (typeof URL.createObjectURL === "function") {
         try {
-          previewUrl = URL.createObjectURL(
-            new Blob([file], { type: getImageMimeType(file) })
-          );
+          previewUrl = URL.createObjectURL(new Blob([file], { type: getImageMimeType(file) }));
         } catch {
           // Manche Office-WebViews unterstuetzen Blob-URLs nicht.
         }
@@ -187,9 +185,14 @@ export async function importImageFiles(
 export function getImageMimeType(file: Pick<File, "name" | "type">): string {
   const extension = file.name.toLowerCase().split(".").pop();
   const byExtension: Record<string, string> = {
-    jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
-    webp: "image/webp", tif: "image/tiff", tiff: "image/tiff",
-    gif: "image/gif", bmp: "image/bmp",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    tif: "image/tiff",
+    tiff: "image/tiff",
+    gif: "image/gif",
+    bmp: "image/bmp",
   };
   return byExtension[extension || ""] || file.type || "application/octet-stream";
 }

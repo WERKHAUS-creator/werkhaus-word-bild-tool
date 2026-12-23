@@ -6,8 +6,10 @@ import type { CaptionMode, ImageItem } from "./types";
 
 export function getResolvedCaptionText(item: ImageItem, figureNumber: number): string {
   const trimmedCaption = item.caption?.trim() || "";
-  const number = item.customImageNumber && item.imageNumber?.trim()
-    ? item.imageNumber.trim() : `Abbildung ${figureNumber}`;
+  const number =
+    item.customImageNumber && item.imageNumber?.trim()
+      ? item.imageNumber.trim()
+      : `Abbildung ${figureNumber}`;
 
   if (trimmedCaption.length > 0) {
     return `${number}: ${trimmedCaption}`;
@@ -31,7 +33,8 @@ export function getCaptionTextByMode(
 ): string {
   if (mode === "numberOnly") {
     return item.customImageNumber && item.imageNumber?.trim()
-      ? item.imageNumber.trim() : getFigureNumberText(figureNumber);
+      ? item.imageNumber.trim()
+      : getFigureNumberText(figureNumber);
   }
 
   return getResolvedCaptionText(item, figureNumber);

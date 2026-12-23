@@ -11,7 +11,7 @@
   "scripts": {
     "repair:bin": "bash ./scripts/repair-node-bin-permissions.sh",
     "repair:deps": "rm -rf node_modules package-lock.json && npm install",
-    "doctor": "npm run repair:bin && npm run check:manifests && npm run validate:local && npm run validate:production && npm run lint && npm run build",
+    "doctor": "npm run repair:bin && npm run check:manifests && npm run validate:local && npm run validate:production && npm run test:project && npm run lint && npm run build",
     "check:manifests": "node scripts/check-manifests.js",
     "version:next": "node scripts/bump-version.js",
     "build": "node ./node_modules/webpack/bin/webpack.js --mode production && cp dist/taskpane.html dist/index.html",
@@ -32,7 +32,8 @@
     "validate:prod": "office-addin-manifest validate manifest.xml",
     "validate:production": "office-addin-manifest validate manifest.xml",
     "validate:dist": "npm run build && office-addin-manifest validate dist/manifest.xml",
-    "watch": "webpack --mode development --watch"
+    "watch": "webpack --mode development --watch",
+    "test:project": "node ./scripts/test-project-file.mjs"
   },
   "dependencies": {
     "core-js": "^3.36.0",

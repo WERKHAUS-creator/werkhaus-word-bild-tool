@@ -18,6 +18,8 @@ import {
 } from "./projectFile";
 import { insertSingleImageAtSelection } from "./wordInsert";
 
+declare const require: (moduleName: string) => { version: string };
+
 type ProjectFolderHandle = {
   getFileHandle(
     name: string,
@@ -37,11 +39,13 @@ type ProjectFolderHandle = {
 // Nur bei nachgewiesenem Fehler an diesen Pfaden aendern.
 let imageItems: ImageItem[] = [];
 let currentFolderHandle: ProjectFolderHandle | null = null;
+let currentProjectStorageFileName = PROJECT_FILE_NAME;
 let currentProjectCreatedAt = new Date().toISOString();
 let currentProjectFile: BilddatenProjectFile | undefined;
 let projectAutoSaveTimer: number | undefined;
 let projectAutoSaveInFlight = false;
 let projectAutoSaveDirty = false;
+let projectAutoSaveRevision = 0;
 let projectLoadHydrationDepth = 0;
 const DEFAULT_PREVIEW_SIZE_PX = 120;
 const MIN_PREVIEW_SIZE_PX = 120;
@@ -51,6 +55,16 @@ const PROJECT_AUTO_SAVE_DELAY_MS = 800;
 const naturalSortCollator = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
 
 function initTaskpane() {
+  const buildInfo = document.getElementById("buildInfo");
+  if (buildInfo) {
+    const { version } = require("../../package.json");
+    const isLocalBuild =
+      window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const buildKind = isLocalBuild ? "Test" : "Produktiv";
+    buildInfo.textContent = `WERKHAUS Word & Bild · ${buildKind} · Version ${version} · Geladen ${new Date().toISOString()}`;
+  }
   const {
     loadAllMeta,
     loadSettings,
@@ -369,7 +383,8 @@ function initTaskpane() {
       if (!header || !sectionKey) return;
       header.classList.add("section-header-clickable");
       header.addEventListener("click", (event) => {
-        if (event.target instanceof Element && event.target.closest("button, a, input, select")) return;
+        if (event.target instanceof Element && event.target.closest("button, a, input, select"))
+          return;
         setSectionCollapsed(sectionKey, !section.classList.contains("is-collapsed"));
       });
     });
@@ -674,7 +689,16 @@ function initTaskpane() {
     }
   }
 
+  function scheduleProjectAutoSave(): void {
+    clearProjectAutoSaveTimer();
+    projectAutoSaveTimer = window.setTimeout(() => {
+      projectAutoSaveTimer = undefined;
+      void flushProjectAutoSave();
+    }, PROJECT_AUTO_SAVE_DELAY_MS);
+  }
+
   function markProjectDirty(message: string): void {
+    projectAutoSaveRevision += 1;
     projectAutoSaveDirty = true;
 
     if (projectLoadHydrationDepth > 0) {
@@ -686,11 +710,8 @@ function initTaskpane() {
       return;
     }
 
-    clearProjectAutoSaveTimer();
     setStatus(withProjectWorkflowNote(message));
-    projectAutoSaveTimer = window.setTimeout(() => {
-      void flushProjectAutoSave();
-    }, PROJECT_AUTO_SAVE_DELAY_MS);
+    scheduleProjectAutoSave();
   }
 
   async function flushProjectAutoSave(): Promise<void> {
@@ -705,16 +726,33 @@ function initTaskpane() {
 
     clearProjectAutoSaveTimer();
     projectAutoSaveInFlight = true;
+    const saveRevision = projectAutoSaveRevision;
+    const saveFolderHandle = currentFolderHandle;
+    const saveProjectFile = currentProjectFile;
 
     try {
-      const serializedProjectFile = serializeBilddatenProjectFile(currentProjectFile);
-      const result = await writeProjectFileToCurrentFolder(serializedProjectFile, {
-        confirmOverwrite: false,
-      });
+      const serializedProjectFile = serializeBilddatenProjectFile(saveProjectFile);
+      const result = await writeProjectFileToCurrentFolder(
+        serializedProjectFile,
+        { confirmOverwrite: false },
+        saveFolderHandle
+      );
+
+      if (currentFolderHandle !== saveFolderHandle || currentProjectFile !== saveProjectFile) {
+        if (projectAutoSaveDirty && currentFolderHandle && currentProjectFile) {
+          scheduleProjectAutoSave();
+        }
+        return;
+      }
 
       if (result === "saved") {
-        projectAutoSaveDirty = false;
-        projectAutoSaveInFlight = false;
+        projectAutoSaveDirty = projectAutoSaveRevision !== saveRevision;
+        if (projectAutoSaveDirty) {
+          setStatus(withProjectWorkflowNote("Weitere Änderungen werden ebenfalls gespeichert."));
+          scheduleProjectAutoSave();
+          return;
+        }
+
         setStatus(withProjectWorkflowNote("Projekt gespeichert."));
         return;
       }
@@ -764,29 +802,36 @@ function initTaskpane() {
 
   async function readProjectFileFromFolderHandle(
     folderHandle: ProjectFolderHandle
-  ): Promise<"missing" | "invalid" | ProjectParseResult> {
-    const candidateNames = [PROJECT_FILE_NAME, ...LEGACY_PROJECT_FILE_NAMES, DOCUMENTATION_FILE_NAME];
-    let sawInvalidProjectFile = false;
+  ): Promise<"missing" | "invalid" | "unreadable" | ProjectParseResult> {
+    const candidateNames = [
+      PROJECT_FILE_NAME,
+      ...LEGACY_PROJECT_FILE_NAMES,
+      DOCUMENTATION_FILE_NAME,
+    ];
+    currentProjectStorageFileName = PROJECT_FILE_NAME;
 
     for (const fileName of candidateNames) {
+      let fileHandle: Awaited<ReturnType<ProjectFolderHandle["getFileHandle"]>>;
       try {
-        const fileHandle = await folderHandle.getFileHandle(fileName, { create: false });
+        fileHandle = await folderHandle.getFileHandle(fileName, { create: false });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "NotFoundError") {
+          continue;
+        }
+        return "unreadable";
+      }
+      try {
         const file = await fileHandle.getFile();
         const rawText = await file.text();
         const projectParseResult = parseBilddatenProjectFile(rawText);
         if (!projectParseResult) {
-          sawInvalidProjectFile = true;
-          continue;
+          return "invalid";
         }
 
         return projectParseResult;
       } catch {
-        continue;
+        return "unreadable";
       }
-    }
-
-    if (sawInvalidProjectFile) {
-      return "invalid";
     }
 
     return "missing";
@@ -808,8 +853,13 @@ function initTaskpane() {
       return undefined;
     }
 
-    if (projectFileResult === "invalid") {
-      return withProjectWorkflowNote(`${PROJECT_FILE_NAME} konnte nicht geladen werden.`);
+    if (projectFileResult === "invalid" || projectFileResult === "unreadable") {
+      currentFolderHandle = null;
+      clearProjectAutoSaveTimer();
+      projectAutoSaveDirty = true;
+      return withProjectWorkflowNote(
+        `${PROJECT_FILE_NAME} ist ungültig oder konnte nicht gelesen werden. Automatisches Speichern gesperrt; bitte Projektdatei prüfen und Änderungen exportieren.`
+      );
     }
 
     const result = applyProjectFileToLoadedImages(projectFileResult.projectFile);
@@ -827,16 +877,17 @@ function initTaskpane() {
 
   async function writeProjectFileToCurrentFolder(
     serializedProjectFile: string,
-    options: { confirmOverwrite?: boolean } = {}
+    options: { confirmOverwrite?: boolean } = {},
+    folderHandle: ProjectFolderHandle | null = currentFolderHandle
   ): Promise<"saved" | "cancelled" | "failed"> {
-    if (!currentFolderHandle) {
+    if (!folderHandle) {
       return "failed";
     }
 
     try {
       let existingFile = false;
       try {
-        await currentFolderHandle.getFileHandle(PROJECT_FILE_NAME, { create: false });
+        await folderHandle.getFileHandle(currentProjectStorageFileName, { create: false });
         existingFile = true;
       } catch {
         existingFile = false;
@@ -844,7 +895,7 @@ function initTaskpane() {
 
       if (existingFile && options.confirmOverwrite !== false) {
         const overwrite = window.confirm(
-          `${PROJECT_FILE_NAME} existiert bereits. Soll die Datei überschrieben werden?`
+          `${currentProjectStorageFileName} existiert bereits. Soll die Datei überschrieben werden?`
         );
         if (!overwrite) {
           setStatus("Speichern abgebrochen.");
@@ -852,7 +903,7 @@ function initTaskpane() {
         }
       }
 
-      const fileHandle = await currentFolderHandle.getFileHandle(PROJECT_FILE_NAME, {
+      const fileHandle = await folderHandle.getFileHandle(currentProjectStorageFileName, {
         create: true,
       });
       const writable = await fileHandle.createWritable();
@@ -860,7 +911,7 @@ function initTaskpane() {
       await writable.close();
       return "saved";
     } catch (error) {
-      console.error(`Fehler beim Speichern von ${PROJECT_FILE_NAME}:`, error);
+      console.error(`Fehler beim Speichern von ${currentProjectStorageFileName}:`, error);
       setStatus("Direkter Schreibzugriff nicht verfügbar. Export erforderlich.");
       return "failed";
     }
@@ -956,7 +1007,9 @@ function initTaskpane() {
   async function loadProjectFromText(rawText: string, sourceLabel: string): Promise<void> {
     const validation = validateProjectJson(rawText);
     if (!validation.valid || !validation.projectFile) {
-      setStatus(`${sourceLabel}: ${validation.errors.join(" ") || "Projektdatei konnte nicht gelesen werden."}`);
+      setStatus(
+        `${sourceLabel}: ${validation.errors.join(" ") || "Projektdatei konnte nicht gelesen werden."}`
+      );
       return;
     }
     const projectParseResult = {
@@ -1273,8 +1326,8 @@ function initTaskpane() {
 
       const numberBadge = document.createElement("div");
       numberBadge.className = "image-number";
-      numberBadge.textContent = item.customImageNumber && item.imageNumber
-        ? item.imageNumber : String(index + 1);
+      numberBadge.textContent =
+        item.customImageNumber && item.imageNumber ? item.imageNumber : String(index + 1);
       position.appendChild(numberBadge);
 
       const controls = document.createElement("div");
@@ -1347,7 +1400,9 @@ function initTaskpane() {
         if (preview.src.startsWith("blob:")) {
           preview.src = `data:${getImageMimeType({ name: item.name, type: "" })};base64,${item.base64}`;
         } else {
-          setStatus(`Vorschau für ${item.name} konnte nicht angezeigt werden. Bitte Bildformat prüfen.`);
+          setStatus(
+            `Vorschau für ${item.name} konnte nicht angezeigt werden. Bitte Bildformat prüfen.`
+          );
         }
       });
       preview.src = item.previewUrl;
@@ -1640,7 +1695,7 @@ function initTaskpane() {
     if (typeof nativeDirPicker === "function") {
       try {
         await runWithProjectLoadSuspended(async () => {
-          const dirHandle = await nativeDirPicker();
+          const dirHandle = await nativeDirPicker({ mode: "readwrite" });
           imageItems = [];
           currentFolderHandle = dirHandle;
           currentProjectFile = undefined;
@@ -1791,8 +1846,13 @@ function initTaskpane() {
     await runWithProjectLoadSuspended(async () => {
       await appendFiles(folderFiles);
       const projectFile = [PROJECT_FILE_NAME, ...LEGACY_PROJECT_FILE_NAMES, DOCUMENTATION_FILE_NAME]
-        .map((name) => folderFiles.find((file) => file.name === name &&
-          (!file.webkitRelativePath || file.webkitRelativePath.split("/").length === 2)))
+        .map((name) =>
+          folderFiles.find(
+            (file) =>
+              file.name === name &&
+              (!file.webkitRelativePath || file.webkitRelativePath.split("/").length === 2)
+          )
+        )
         .find(Boolean);
       if (projectFile) {
         await loadProjectFromSelectedFile(projectFile, projectFile.name);

@@ -67,6 +67,13 @@ body {
   max-width: 100%;
 }
 
+.build-info {
+  margin: 0 0 var(--spacing-md);
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
 .section {
   background: var(--wk-panel-bg);
   border: 1px solid var(--wk-control-border);
