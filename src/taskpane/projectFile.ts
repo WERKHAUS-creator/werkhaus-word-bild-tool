@@ -1,11 +1,28 @@
 import type { ImageItem, SortMode } from "./types";
 
-export const PROJECT_FILE_NAME = "werkhaus_bilddaten.json";
+export const PROJECT_FILE_NAME = "WERKHAUS Bildprojekt.json";
 export const LEGACY_PROJECT_FILE_NAMES = [
+  "werkhaus_bilddaten.json",
+  "werkhaus_bildprojekt.json",
   "bilddaten.json",
   "werkhaus_bilddokumentation.json",
 ] as const;
 export const DOCUMENTATION_FILE_NAME = "werkhaus_bilddokumentation3.json";
+
+export function chooseProjectFileName(names: readonly string[]): string | "ambiguous" | undefined {
+  if (names.includes(PROJECT_FILE_NAME)) return PROJECT_FILE_NAME;
+  const found = [...LEGACY_PROJECT_FILE_NAMES, DOCUMENTATION_FILE_NAME].filter((name) =>
+    names.includes(name)
+  );
+  return found.length > 1 ? "ambiguous" : found[0];
+}
+
+export function projectFileSnapshotMatches(
+  snapshot: string | null | undefined,
+  current: string | null
+): boolean {
+  return snapshot !== undefined && snapshot === current;
+}
 export const PROJECT_SCHEMA = "werkhaus.word-bild.image-metadata";
 export const PROJECT_FORMAT_VERSION = 1;
 const LEGACY_PROJECT_TYPE = "WERKHAUS-Bilddaten";
@@ -13,7 +30,7 @@ const LEGACY_PROJECT_SCHEMA_VERSION = 1;
 const DEFAULT_DOCUMENT_BASIS = "Blanco-Dokument";
 const DEFAULT_OUTPUT_BASENAME = "werkhaus_bildprojekt";
 const DEFAULT_PREVIEW_SIZE_PX = 120;
-const DEFAULT_TOOL_VERSION = "26.0.0.15";
+const DEFAULT_TOOL_VERSION = "26.0.0.16";
 
 const DEFAULT_ANALYSIS_PROFILES = {
   allgemein: {
@@ -641,12 +658,8 @@ export function matchProjectImagesToItems(
   };
 }
 
-export function getSuggestedProjectFileName(
-  projectFile: Pick<BilddatenProjectFile, "output">
-): string {
-  const baseName = normalizeString(projectFile.output?.output_basename) || DEFAULT_OUTPUT_BASENAME;
-  const safeBaseName = sanitizeFileName(baseName) || DEFAULT_OUTPUT_BASENAME;
-  return `${safeBaseName}.json`;
+export function getSuggestedProjectFileName(): string {
+  return PROJECT_FILE_NAME;
 }
 
 function buildProjectImageFromItem(
@@ -1594,13 +1607,6 @@ function normalizeSortMode(value: string): SortMode {
   }
 
   return "custom";
-}
-
-function sanitizeFileName(value: string): string {
-  return value
-    .replace(/[\\/:*?"<>|]+/g, "_")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function formatLocalTimestamp(date: Date): string {

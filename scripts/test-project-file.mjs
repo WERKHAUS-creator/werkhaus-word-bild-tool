@@ -33,6 +33,9 @@ async function loadProjectFileModule() {
 
 const {
   PROJECT_SCHEMA,
+  PROJECT_FILE_NAME,
+  chooseProjectFileName,
+  projectFileSnapshotMatches,
   buildBilddatenProjectFile,
   exportProjectJson,
   matchProjectImagesToItems,
@@ -47,6 +50,21 @@ const requiredRoots = [
   "output", "preview", "import", "captions", "analysis", "analysis_profiles",
   "analysis_ui", "ui", "images",
 ];
+
+test("shared project file takes precedence and ambiguous older files are not chosen", () => {
+  assert.equal(PROJECT_FILE_NAME, "WERKHAUS Bildprojekt.json");
+  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json"]), "werkhaus_bilddokumentation3.json");
+  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", "werkhaus_bilddaten.json"]), "ambiguous");
+  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", PROJECT_FILE_NAME]), PROJECT_FILE_NAME);
+});
+
+test("saving rejects missing snapshots and external file changes", () => {
+  assert.equal(projectFileSnapshotMatches(undefined, null), false);
+  assert.equal(projectFileSnapshotMatches(null, null), true);
+  assert.equal(projectFileSnapshotMatches(null, "created elsewhere"), false);
+  assert.equal(projectFileSnapshotMatches("original", "changed"), false);
+  assert.equal(projectFileSnapshotMatches("original", "original"), true);
+});
 
 function item(name, extra = {}) {
   return {

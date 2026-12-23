@@ -10,6 +10,8 @@ import {
   DOCUMENTATION_FILE_NAME,
   PROJECT_FILE_NAME,
   buildBilddatenProjectFile,
+  chooseProjectFileName,
+  projectFileSnapshotMatches,
   getSuggestedProjectFileName,
   matchProjectImagesToItems,
   parseBilddatenProjectFile,
@@ -39,6 +41,8 @@ type ProjectFolderHandle = {
 // Nur bei nachgewiesenem Fehler an diesen Pfaden aendern.
 let imageItems: ImageItem[] = [];
 let currentFolderHandle: ProjectFolderHandle | null = null;
+// A loaded snapshot prevents silently replacing changes saved by the other app.
+const projectDiskSnapshots = new WeakMap<ProjectFolderHandle, string | null>();
 let currentProjectStorageFileName = PROJECT_FILE_NAME;
 let currentProjectCreatedAt = new Date().toISOString();
 let currentProjectFile: BilddatenProjectFile | undefined;
@@ -805,7 +809,7 @@ function initTaskpane() {
 
   async function readProjectFileFromFolderHandle(
     folderHandle: ProjectFolderHandle
-  ): Promise<"missing" | "invalid" | "unreadable" | ProjectParseResult> {
+  ): Promise<"missing" | "invalid" | "unreadable" | "ambiguous" | ProjectParseResult> {
     const candidateNames = [
       PROJECT_FILE_NAME,
       ...LEGACY_PROJECT_FILE_NAMES,
@@ -813,6 +817,7 @@ function initTaskpane() {
     ];
     currentProjectStorageFileName = PROJECT_FILE_NAME;
 
+    const available = new Map<string, Awaited<ReturnType<ProjectFolderHandle["getFileHandle"]>>>();
     for (const fileName of candidateNames) {
       let fileHandle: Awaited<ReturnType<ProjectFolderHandle["getFileHandle"]>>;
       try {
@@ -823,21 +828,29 @@ function initTaskpane() {
         }
         return "unreadable";
       }
-      try {
-        const file = await fileHandle.getFile();
-        const rawText = await file.text();
-        const projectParseResult = parseBilddatenProjectFile(rawText);
-        if (!projectParseResult) {
-          return "invalid";
-        }
-
-        return projectParseResult;
-      } catch {
-        return "unreadable";
-      }
+      available.set(fileName, fileHandle);
     }
+    const selected = chooseProjectFileName([...available.keys()]);
+    try {
+      const common = available.get(PROJECT_FILE_NAME);
+      projectDiskSnapshots.set(folderHandle, common ? await (await common.getFile()).text() : null);
+    } catch {
+      return "unreadable";
+    }
+    if (!selected) return "missing";
+    if (selected === "ambiguous") return "ambiguous";
+    try {
+      const file = await available.get(selected)!.getFile();
+      const rawText = await file.text();
+      const projectParseResult = parseBilddatenProjectFile(rawText);
+      if (!projectParseResult) {
+        return "invalid";
+      }
 
-    return "missing";
+      return projectParseResult;
+    } catch {
+      return "unreadable";
+    }
   }
 
   async function autoLoadProjectFileFromCurrentFolder(): Promise<string | undefined> {
@@ -856,12 +869,18 @@ function initTaskpane() {
       return undefined;
     }
 
-    if (projectFileResult === "invalid" || projectFileResult === "unreadable") {
+    if (
+      projectFileResult === "invalid" ||
+      projectFileResult === "unreadable" ||
+      projectFileResult === "ambiguous"
+    ) {
       currentFolderHandle = null;
       clearProjectAutoSaveTimer();
       projectAutoSaveDirty = true;
       return withProjectWorkflowNote(
-        `${PROJECT_FILE_NAME} ist ungültig oder konnte nicht gelesen werden. Automatisches Speichern gesperrt; bitte Projektdatei prüfen und Änderungen exportieren.`
+        projectFileResult === "ambiguous"
+          ? "Mehrere ältere Projektdateien gefunden. Bitte die gewünschte Datei über Laden auswählen; automatisches Speichern ist gesperrt."
+          : `${PROJECT_FILE_NAME} ist ungültig oder konnte nicht gelesen werden. Automatisches Speichern gesperrt; bitte Projektdatei prüfen und Änderungen exportieren.`
       );
     }
 
@@ -889,11 +908,22 @@ function initTaskpane() {
 
     try {
       let existingFile = false;
+      let existingText: string | null = null;
       try {
-        await folderHandle.getFileHandle(currentProjectStorageFileName, { create: false });
+        const existing = await folderHandle.getFileHandle(currentProjectStorageFileName, {
+          create: false,
+        });
+        existingText = await (await existing.getFile()).text();
         existingFile = true;
-      } catch {
-        existingFile = false;
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "NotFoundError")) throw error;
+      }
+
+      if (!projectFileSnapshotMatches(projectDiskSnapshots.get(folderHandle), existingText)) {
+        setStatus(
+          "Die Projektdatei wurde zwischenzeitlich geändert. Bitte neu laden; Änderungen können exportiert werden."
+        );
+        return "failed";
       }
 
       if (existingFile && options.confirmOverwrite !== false) {
@@ -912,6 +942,7 @@ function initTaskpane() {
       const writable = await fileHandle.createWritable();
       await writable.write(serializedProjectFile);
       await writable.close();
+      projectDiskSnapshots.set(folderHandle, serializedProjectFile);
       return "saved";
     } catch (error) {
       console.error(`Fehler beim Speichern von ${currentProjectStorageFileName}:`, error);
@@ -951,7 +982,7 @@ function initTaskpane() {
       snapshot
     );
     const serializedProjectFile = serializeBilddatenProjectFile(projectFile);
-    const suggestedName = getSuggestedProjectFileName(projectFile);
+    const suggestedName = getSuggestedProjectFileName();
     currentProjectFile = projectFile;
 
     if (currentFolderHandle) {
@@ -1848,7 +1879,7 @@ function initTaskpane() {
     const folderFiles = Array.from(folderUpload.files);
     await runWithProjectLoadSuspended(async () => {
       await appendFiles(folderFiles);
-      const projectFile = [PROJECT_FILE_NAME, ...LEGACY_PROJECT_FILE_NAMES, DOCUMENTATION_FILE_NAME]
+      const candidates = [PROJECT_FILE_NAME, ...LEGACY_PROJECT_FILE_NAMES, DOCUMENTATION_FILE_NAME]
         .map((name) =>
           folderFiles.find(
             (file) =>
@@ -1856,7 +1887,15 @@ function initTaskpane() {
               (!file.webkitRelativePath || file.webkitRelativePath.split("/").length === 2)
           )
         )
-        .find(Boolean);
+        .filter((file): file is File => Boolean(file));
+      const selected = chooseProjectFileName(candidates.map((file) => file.name));
+      if (selected === "ambiguous") {
+        setStatus(
+          "Mehrere ältere Projektdateien gefunden. Bitte die gewünschte Datei über Laden auswählen."
+        );
+        return;
+      }
+      const projectFile = candidates.find((file) => file.name === selected);
       if (projectFile) {
         await loadProjectFromSelectedFile(projectFile, projectFile.name);
       }

@@ -4,28 +4,13 @@ Office-Add-in für Microsoft Word zur Bildverwaltung, Beschriftung und Bilddokum
 
 Die Taskpane-Oberfläche nutzt ein kompaktes Layout für Word auf macOS und Windows, mit Word-Blau für Hauptaktionen, WERKHAUS-Grün als Kennfarbe sowie Hell- und Dunkelmodus.
 
-## Zweck der Projektdatei
+## Gemeinsame Projektdatei
 
-Die Datei `werkhaus_bilddaten.json` ist die zentrale Projektdatenbank pro Bildordner.
-Sie speichert den aktuellen Projektstand und wird beim Arbeiten mit einem Bildordner
-automatisch mitgeführt, wenn ein schreibbarer Ordnerhandle verfügbar ist.
+`WERKHAUS Bildprojekt.json` ist die gemeinsame Projektdatei pro Bildordner. Sie enthält Bildverweise, Auswahl, Reihenfolge, Beschriftungen sowie weitere Projekt- und Bilddaten; die eigentlichen Bilddateien bleiben separat im Ordner.
 
-## Verhalten beim Laden eines Bildordners
+Die Datei wird bevorzugt geladen. Die früheren Namen `werkhaus_bilddokumentation3.json`, `werkhaus_bilddokumentation.json`, `werkhaus_bilddaten.json`, `werkhaus_bildprojekt.json` und `bilddaten.json` werden weiterhin erkannt. Gibt es mehrere ältere Dateien und noch keine gemeinsame Datei, wird keine automatisch gewählt; eine Datei muss ausdrücklich geladen werden. Die alten Dateien werden beim Umstieg nicht überschrieben.
 
-- Die Bilddokumentation speichert `werkhaus_bilddokumentation3.json`. Diese Datei wird beim Öffnen des Bildordners ebenfalls erkannt und als Quelle für Reihenfolge, explizite Bildnummern, Auswahl und Beschriftungen übernommen.
-- Eine vorhandene `werkhaus_bilddaten.json` des Word-Tools hat Vorrang, damit spätere Änderungen in Word erhalten bleiben. Im Bereich „Bilddaten“ öffnet „Laden“ eine JSON-Datei der Bilddokumentation oder des Word-Tools gezielt erneut.
-- Das Word-Tool speichert seinen Stand weiterhin als eigene `werkhaus_bilddaten.json`; die Quelldatei der Bilddokumentation wird dabei nicht überschrieben.
-- Wenn im Ordner eine `werkhaus_bilddaten.json` vorhanden ist, wird sie automatisch erkannt und geladen.
-- Die Bilder aus dem Ordner werden mit den Daten aus der Projektdatei zusammengeführt.
-- Reihenfolge, Captions, Auswahl, Sichtbarkeit, Positionen, Bildnummern, Analyseprofile und Analyseergebnisse werden übernommen.
-- Unbekannte Zusatzfelder bleiben im Projekt nach Möglichkeit erhalten.
-- Wenn keine Projektdatei vorhanden ist, wird intern sofort eine neue Projektstruktur vorbereitet.
-
-## Legacy-Unterstützung
-
-- Alte Projektdateien `bilddaten.json` werden weiterhin erkannt.
-- Legacy-Daten werden in das neue Projektformat übernommen.
-- Der Benutzer erhält einen Hinweis, wenn eine Legacy-Datei geladen wurde.
+Beim direkten Schreibzugriff wird vor dem Speichern geprüft, ob die gemeinsame Datei seit dem Laden verändert wurde. Bei einer Abweichung wird das Überschreiben gesperrt. Diese Prüfung ist keine Sperre für gleichzeitige Schreibvorgänge; beide Programme sollten dieselbe Projektdatei nicht gleichzeitig bearbeiten.
 
 ## Roundtrip-Verhalten
 
@@ -50,7 +35,7 @@ Wichtige Regel:
 Wenn der Ordner über einen schreibbaren Handle verfügbar ist:
 
 - Änderungen werden mit kurzer Verzögerung automatisch gespeichert.
-- Es wird `werkhaus_bilddaten.json` direkt im Ordner aktualisiert.
+- Es wird `WERKHAUS Bildprojekt.json` direkt im Ordner aktualisiert.
 
 Wenn kein direkter Schreibzugriff verfügbar ist:
 
