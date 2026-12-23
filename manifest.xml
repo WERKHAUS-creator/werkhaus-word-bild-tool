@@ -7,7 +7,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>c2c1d8a4-4d33-4e0d-b4c2-7b6d2f9a8e41</Id>
-  <Version>26.0.0.18</Version>
+  <Version>26.0.0.19</Version>
   <ProviderName>WERKHAUS</ProviderName>
   <DefaultLocale>de-DE</DefaultLocale>
 
