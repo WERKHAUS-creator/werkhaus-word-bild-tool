@@ -61,8 +61,11 @@ export async function importImageFiles(
   persistence: ImageImportPersistence
 ): Promise<ImportImageFilesResult> {
   const allFiles = Array.from(files);
-  const invalidFiles = allFiles.filter((file) => !isSupportedImageFile(file));
-  const imageFiles = allFiles.filter((file) => !invalidFiles.includes(file));
+  const invalidFiles: File[] = [];
+  const imageFiles: File[] = [];
+  for (const file of allFiles) {
+    (isSupportedImageFile(file) ? imageFiles : invalidFiles).push(file);
+  }
   const nextItems = [...existingItems];
   const knownKeys = new Set(nextItems.map((item) => item.key || item.hash));
   const metaKeys = persistence.getMetaKeys ? persistence.getMetaKeys() : [];

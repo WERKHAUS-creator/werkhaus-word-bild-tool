@@ -13,7 +13,7 @@ const LEGACY_PROJECT_SCHEMA_VERSION = 1;
 const DEFAULT_DOCUMENT_BASIS = "Blanco-Dokument";
 const DEFAULT_OUTPUT_BASENAME = "werkhaus_bildprojekt";
 const DEFAULT_PREVIEW_SIZE_PX = 120;
-const DEFAULT_TOOL_VERSION = "1.0.0.14";
+const DEFAULT_TOOL_VERSION = "26.0.0.15";
 
 const DEFAULT_ANALYSIS_PROFILES = {
   allgemein: {
@@ -320,11 +320,12 @@ export function buildBilddatenProjectFile(
     ? matchProjectImagesToItems(previousProjectFile, items)
     : undefined;
   const matchedProjectIndexes = new Set<number>();
+  const matchesByItemIndex = new Map(matchResult?.matches.map((entry) => [entry.itemIndex, entry]));
   const images: BilddatenProjectImage[] = [];
 
   for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
     const item = items[itemIndex];
-    const matched = matchResult?.matches.find((entry) => entry.itemIndex === itemIndex);
+    const matched = matchesByItemIndex.get(itemIndex);
 
     if (matched && previousProjectFile) {
       matchedProjectIndexes.add(matched.projectIndex);
@@ -557,7 +558,10 @@ export function serializeBilddatenProjectFile(projectFile: BilddatenProjectFile)
     fontName: projectFile.fontName || "Calibri",
     fontSize: normalizeNumber(projectFile.fontSize, 8),
     imageQuality: normalizeNumber(projectFile.imageQuality, 95),
-    outputName: projectFile.output.output_basename || projectFile.outputName || "",
+    outputName:
+      typeof projectFile.outputName === "string"
+        ? projectFile.outputName
+        : projectFile.output.output_basename || "",
     pages: Math.max(1, normalizeNumber(projectFile.pages, 1)),
     quickCaptions: Array.isArray(projectFile.quickCaptions) ? projectFile.quickCaptions : [],
     recursive: projectFile.include_subfolders,
@@ -573,7 +577,12 @@ export function serializeBilddatenProjectFile(projectFile: BilddatenProjectFile)
       ...image,
       order: Math.max(0, (image.position || index + 1) - 1),
       path: image.relative_path || image.fileName || image.filename || "",
-      imageNumber: image.image_number || `Bild ${String(index + 1).padStart(3, "0")}`,
+      imageNumber:
+        image.documentation_source &&
+        !image.custom_image_number &&
+        typeof image.imageNumber === "string"
+          ? image.imageNumber
+          : image.image_number || `Bild ${String(index + 1).padStart(3, "0")}`,
       selected: image.selected !== false,
     })),
   };
@@ -1461,6 +1470,13 @@ function convertDocumentationProjectFile(raw: Record<string, unknown>): Bilddate
     );
   project.image_folder = typeof raw.folder === "string" ? raw.folder : undefined;
   project.include_subfolders = normalizeBoolean(raw.recursive, false);
+  project.captions.show_caption = normalizeBoolean(raw.showCaption, project.captions.show_caption);
+  project.captions.show_filename = normalizeBoolean(
+    raw.showFilename,
+    project.captions.show_filename
+  );
+  project.captions.show_date = normalizeBoolean(raw.showDate, project.captions.show_date);
+  project.captions.show_time = normalizeBoolean(raw.showTime, project.captions.show_time);
   project.sortMode = "custom";
   project.ui.sort_mode = "custom";
   project.ui.show_captions = true;

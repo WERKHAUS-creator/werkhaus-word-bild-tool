@@ -87,7 +87,7 @@ npm run lint
 
 ## Versionierung
 
-Bei jeder freigegebenen Änderung `npm run version:next` **einmal** ausführen. Der Befehl erhöht die vierte Versionsstelle um eins und aktualisiert `package.json`, `package-lock.json`, beide Manifeste, die Versionsanzeige auf der Supportseite sowie die Versionskennung in der Projektdatei. `npm run check:manifests` prüft, ob alle Angaben übereinstimmen; die Azure-Build-Pipeline führt diese Prüfung ebenfalls aus. Ein normaler lokaler Start oder Build erhöht die Version nicht.
+Die sichtbare Versionsnummer besteht aus dem zweistelligen Jahr und einer über Jahre fortlaufenden Nummer, z. B. 26.14, 26.15 und 27.16. Für Office-Manifeste und Paketdateien wird dieselbe Version vierteilig abgebildet, z. B. 26.0.0.15. Bei jeder freigegebenen Änderung `npm run version:next` **einmal** ausführen. Der Befehl aktualisiert das Jahr und erhöht die vierte Versionsstelle um eins und aktualisiert `package.json`, `package-lock.json`, beide Manifeste, die Versionsanzeige auf der Supportseite sowie die Versionskennung in der Projektdatei. `npm run check:manifests` prüft, ob alle Angaben übereinstimmen; die Azure-Build-Pipeline führt diese Prüfung ebenfalls aus. Ein normaler lokaler Start oder Build erhöht die Version nicht.
 
 ## Lokal ansehen
 

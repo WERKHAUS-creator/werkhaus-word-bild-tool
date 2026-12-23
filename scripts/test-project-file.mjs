@@ -167,6 +167,24 @@ test("merge keeps matched captions, analysis, and unmatched project images", () 
   assert.equal(result.matchResult.unmatchedProjectImages.length, 1);
 });
 
+test("documentation round trip preserves empty image numbers and false display settings", () => {
+  const original = {
+    schemaVersion: 5, folder: "/project", outputName: "", showDate: false,
+    showTime: false, showCaption: true, showFilename: true,
+    images: [{ path: "a.jpg", order: 0, imageNumber: "", selected: true, caption: "Text", brightness: 0.8 }],
+  };
+  const parsed = parseBilddatenProjectFile(JSON.stringify(original));
+  assert.ok(parsed);
+  const merged = mergeFolderImagesWithProject([item("a.jpg")], parsed.projectFile);
+  const saved = JSON.parse(exportProjectJson(merged.projectFile));
+  assert.equal(merged.matchResult.matches.length, 1);
+  assert.equal(saved.outputName, "");
+  assert.equal(saved.showDate, false);
+  assert.equal(saved.images[0].imageNumber, "");
+  assert.equal(saved.images[0].caption, "Text");
+  assert.equal(saved.images[0].brightness, 0.8);
+});
+
 test("round trip retains order, captions, selection, profiles, and analyses", () => {
   const project = buildBilddatenProjectFile([
     { ...item("b.jpg", { selected: false }), caption: "Zweite Datei zuerst" },

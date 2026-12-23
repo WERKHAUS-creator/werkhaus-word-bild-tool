@@ -10,7 +10,9 @@ if (!parts) throw new Error(`Unerwartetes Versionsformat: ${current}`);
 if (lock.version !== current || lock.packages?.[""]?.version !== current) {
   throw new Error("Paket und Sperrdatei haben unterschiedliche Versionen.");
 }
-const next = `${parts[1]}.${parts[2]}.${parts[3]}.${Number(parts[4]) + 1}`;
+const year = String(new Date().getFullYear()).slice(-2);
+const next = `${year}.${parts[2]}.${parts[3]}.${Number(parts[4]) + 1}`;
+const display = (version) => { const p = version.split("."); return `${p[0]}.${p[3]}`; };
 
 function replaceExactly(path, oldValue, newValue, expectedCount = 1) {
   const original = fs.readFileSync(path, "utf8");
@@ -26,7 +28,7 @@ const updates = [
   replaceExactly("manifest.dev.xml", `<Version>${current}</Version>`, `<Version>${next}</Version>`),
   replaceExactly("manifest.xml", `<Version>${current}</Version>`, `<Version>${next}</Version>`),
   replaceExactly("src/taskpane/projectFile.ts", `const DEFAULT_TOOL_VERSION = "${current}";`, `const DEFAULT_TOOL_VERSION = "${next}";`),
-  replaceExactly("src/support/support.html", `Version ${current}`, `Version ${next}`, 2),
+  replaceExactly("src/support/support.html", `Version ${display(current)}`, `Version ${display(next)}`, 2),
 ];
 packageJson.version = next;
 lock.version = next;

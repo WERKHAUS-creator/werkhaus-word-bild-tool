@@ -35,6 +35,7 @@ const localManifest = readManifest(DEV_MANIFEST);
 const productionManifest = readManifest(PRODUCTION_MANIFEST);
 const packageVersion = readJson(PACKAGE_JSON).version;
 const packageLock = readJson(PACKAGE_LOCK);
+const displayVersion = (version) => { const parts = version.split("."); return `${parts[0]}.${parts[3]}`; };
 const taskpane = readManifest("src/taskpane/taskpane.html");
 const support = readManifest("src/support/support.html");
 const projectFileSource = readManifest("src/taskpane/projectFile.ts");
@@ -72,8 +73,8 @@ if (!packageLock.packages || !packageLock.packages[""] || packageLock.packages["
   throw new Error("package-lock.json package version ist nicht synchron.");
 }
 
-assertContains(support, `<span class="version">Version ${packageVersion}</span>`, "src/support/support.html");
-assertContains(support, `WERKHAUS Word &amp; Bild · Version ${packageVersion}</footer>`, "src/support/support.html");
+assertContains(support, `<span class="version">Version ${displayVersion(packageVersion)}</span>`, "src/support/support.html");
+assertContains(support, `WERKHAUS Word &amp; Bild · Version ${displayVersion(packageVersion)}</footer>`, "src/support/support.html");
 assertContains(projectFileSource, `const DEFAULT_TOOL_VERSION = "${packageVersion}";`, "src/taskpane/projectFile.ts");
 
 const devIdMatch = localManifest.match(/<Id>([^<]+)<\/Id>/);

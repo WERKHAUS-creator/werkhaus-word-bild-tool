@@ -63,7 +63,10 @@ function initTaskpane() {
       window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1";
     const buildKind = isLocalBuild ? "Test" : "Produktiv";
-    buildInfo.textContent = `WERKHAUS Word & Bild · ${buildKind} · Version ${version} · Geladen ${new Date().toISOString()}`;
+    const versionParts = version.split(".");
+    const displayVersion =
+      versionParts.length === 4 ? `${versionParts[0]}.${versionParts[3]}` : version;
+    buildInfo.textContent = `WERKHAUS Word & Bild · ${buildKind} · Version ${displayVersion} · Geladen ${new Date().toISOString()}`;
   }
   const {
     loadAllMeta,
