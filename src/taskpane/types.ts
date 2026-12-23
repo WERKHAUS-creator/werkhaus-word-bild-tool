@@ -15,6 +15,7 @@ export interface ImageItem {
   visible?: boolean;
   location?: string;
   imageNumber?: string;
+  customImageNumber?: boolean;
   includeCaptionInWord: boolean;
   exif?: {
     dateTimeOriginal?: string;

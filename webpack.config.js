@@ -96,6 +96,7 @@ module.exports = async (env, options) => {
       }),
     ],
     devServer: {
+      host: "localhost",
       headers: {
         "Access-Control-Allow-Origin": "*",
       },
