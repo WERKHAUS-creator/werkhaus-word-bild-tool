@@ -6,12 +6,16 @@ import type { CaptionMode, ImageItem } from "./types";
 
 export function getResolvedCaptionText(item: ImageItem, figureNumber: number): string {
   const trimmedCaption = item.caption?.trim() || "";
+  const number =
+    item.customImageNumber && item.imageNumber?.trim()
+      ? item.imageNumber.trim()
+      : `Abbildung ${figureNumber}`;
 
   if (trimmedCaption.length > 0) {
-    return `Abbildung ${figureNumber}: ${trimmedCaption}`;
+    return `${number}: ${trimmedCaption}`;
   }
 
-  return `Abbildung ${figureNumber}:`;
+  return `${number}:`;
 }
 
 export function shouldInsertCaption(item: ImageItem): boolean {
@@ -28,7 +32,9 @@ export function getCaptionTextByMode(
   mode: CaptionMode
 ): string {
   if (mode === "numberOnly") {
-    return getFigureNumberText(figureNumber);
+    return item.customImageNumber && item.imageNumber?.trim()
+      ? item.imageNumber.trim()
+      : getFigureNumberText(figureNumber);
   }
 
   return getResolvedCaptionText(item, figureNumber);

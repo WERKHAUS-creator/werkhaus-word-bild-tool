@@ -35,6 +35,10 @@ const localManifest = readManifest(DEV_MANIFEST);
 const productionManifest = readManifest(PRODUCTION_MANIFEST);
 const packageVersion = readJson(PACKAGE_JSON).version;
 const packageLock = readJson(PACKAGE_LOCK);
+const displayVersion = (version) => { const parts = version.split("."); return `${parts[0]}.${parts[3]}`; };
+const taskpane = readManifest("src/taskpane/taskpane.html");
+const support = readManifest("src/support/support.html");
+const projectFileSource = readManifest("src/taskpane/projectFile.ts");
 
 assertContains(localManifest, DEV_URL, DEV_MANIFEST);
 assertDoesNotContain(localManifest, PRODUCTION_URL, DEV_MANIFEST);
@@ -68,6 +72,12 @@ if (packageLock.version !== packageVersion) {
 if (!packageLock.packages || !packageLock.packages[""] || packageLock.packages[""].version !== packageVersion) {
   throw new Error("package-lock.json package version ist nicht synchron.");
 }
+
+assertContains(support, `<span class="version">Version ${displayVersion(packageVersion)}</span>`, "src/support/support.html");
+if ((support.split(`Version ${displayVersion(packageVersion)}`).length - 1) !== 1) {
+  throw new Error("Die Supportseite soll die Versionsnummer genau einmal anzeigen.");
+}
+assertContains(projectFileSource, `const DEFAULT_TOOL_VERSION = "${packageVersion}";`, "src/taskpane/projectFile.ts");
 
 const devIdMatch = localManifest.match(/<Id>([^<]+)<\/Id>/);
 const prodIdMatch = productionManifest.match(/<Id>([^<]+)<\/Id>/);

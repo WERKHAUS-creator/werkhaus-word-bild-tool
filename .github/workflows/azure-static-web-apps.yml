@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check version and manifests
+        run: npm run check:manifests
       - name: Build app
         run: npm run build
       - name: Verify build output
