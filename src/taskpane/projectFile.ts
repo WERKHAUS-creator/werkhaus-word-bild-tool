@@ -1,7 +1,11 @@
 import type { ImageItem, SortMode } from "./types";
 
 export const PROJECT_FILE_NAME = "werkhaus_bilddaten.json";
-export const LEGACY_PROJECT_FILE_NAMES = ["bilddaten.json"] as const;
+export const LEGACY_PROJECT_FILE_NAMES = [
+  "bilddaten.json",
+  "werkhaus_bilddokumentation.json",
+  "werkhaus_bilddokumentation3.json",
+] as const;
 export const PROJECT_SCHEMA = "werkhaus.word-bild.image-metadata";
 export const PROJECT_FORMAT_VERSION = 1;
 const LEGACY_PROJECT_TYPE = "WERKHAUS-Bilddaten";
@@ -532,7 +536,26 @@ export function exportProjectJson(projectFile: BilddatenProjectFile): string {
 }
 
 export function serializeBilddatenProjectFile(projectFile: BilddatenProjectFile): string {
-  return JSON.stringify(projectFile, null, 2);
+  const compatible: Record<string, unknown> = {
+    ...projectFile,
+    schemaVersion: 5,
+    folder: projectFile.image_folder || projectFile.folder || "",
+    recursive: projectFile.include_subfolders,
+    sortOrder: projectFile.sortMode === "custom" ? "manual" : projectFile.sortMode,
+    showCaption: projectFile.captions.show_caption !== false,
+    showFilename: projectFile.captions.show_filename !== false,
+    showDate: projectFile.captions.show_date === true,
+    showTime: projectFile.captions.show_time === true,
+    useWerkhausJSON: true,
+    images: projectFile.images.map((image, index) => ({
+      ...image,
+      order: Math.max(0, (image.position || index + 1) - 1),
+      path: image.relative_path || image.fileName || image.filename || "",
+      imageNumber: image.image_number || `Bild ${String(index + 1).padStart(3, "0")}`,
+      selected: image.selected !== false,
+    })),
+  };
+  return JSON.stringify(compatible, null, 2);
 }
 
 export function parseBilddatenProjectFile(rawText: string): ProjectParseResult | undefined {
@@ -672,7 +695,9 @@ function normalizeCurrentProjectFile(raw: Record<string, unknown>): BilddatenPro
 function convertLegacyProjectFile(raw: Record<string, unknown>): BilddatenProjectFile {
   const base = createDefaultProjectFile();
   const legacyImages = Array.isArray(raw.images) ? raw.images : [];
-  const sortMode = normalizeSortMode(normalizeString(raw.sortMode));
+  const rawSort =
+    normalizeString(raw.sortOrder) === "manual" ? "custom" : normalizeString(raw.sortOrder);
+  const sortMode = normalizeSortMode(normalizeString(raw.sortMode) || rawSort);
 
   return {
     ...base,
@@ -684,13 +709,25 @@ function convertLegacyProjectFile(raw: Record<string, unknown>): BilddatenProjec
     createdAt: normalizeOptionalText(raw.createdAt) || base.createdAt,
     updatedAt: normalizeOptionalText(raw.updatedAt) || base.updatedAt,
     saved_at: normalizeOptionalText(raw.updatedAt) || formatLocalTimestamp(new Date()),
-    image_folder: normalizeOptionalText(raw.image_folder) || base.image_folder,
-    include_subfolders: normalizeBoolean(raw.include_subfolders, false),
+    image_folder:
+      normalizeOptionalText(raw.image_folder) ||
+      normalizeOptionalText(raw.folder) ||
+      base.image_folder,
+    include_subfolders: normalizeBoolean(
+      raw.include_subfolders,
+      normalizeBoolean(raw.recursive, false)
+    ),
     document: normalizeDocumentSettings(raw.document),
     output: normalizeOutputSettings(normalizeRecord(raw.output), sortMode),
     preview: normalizePreviewSettings(normalizeRecord(raw.preview)),
     import: normalizeImportSettings(raw.import),
-    captions: normalizeCaptionSettings(raw.captions),
+    captions: normalizeCaptionSettings({
+      ...normalizeRecord(raw.captions),
+      show_caption: raw.showCaption,
+      show_filename: raw.showFilename,
+      show_date: raw.showDate,
+      show_time: raw.showTime,
+    }),
     ui: normalizeUiSettings(normalizeRecord(raw.ui), sortMode),
     images: legacyImages
       .map((image) => normalizeLegacyProjectImage(image))
@@ -966,36 +1003,49 @@ function normalizeLegacyProjectImage(rawImage: unknown): BilddatenProjectImage |
   const filename =
     normalizeOptionalText(image.filename) ||
     normalizeOptionalText(image.fileName) ||
-    normalizeOptionalText(image.name);
+    normalizeOptionalText(image.name) ||
+    normalizeOptionalText(image.path)?.split(/[\\/]/).pop();
 
   if (!filename) {
     return undefined;
   }
 
-  const position = normalizeNumber(image.position, 0);
+  const position = normalizeNumber(image.position, normalizeNumber(image.order, -1) + 1);
   const fileNumber = String(Math.max(1, Math.floor(position || 1))).padStart(3, "0");
-  const active = normalizeBoolean(image.active, true);
+  const active = normalizeBoolean(image.active, normalizeBoolean(image.selected, true));
   const selected = normalizeBoolean(image.includeCaptionInWord, true);
 
   return {
+    ...image,
     id: filename,
     key: normalizeOptionalText(image.relativePath) || filename,
     image_key: normalizeOptionalText(image.relativePath) || filename,
     image_id: filename,
     image_hash: normalizeOptionalText(image.image_hash) || normalizeOptionalText(image.hash),
-    relative_path: normalizeOptionalText(image.relativePath) || filename,
+    relative_path:
+      normalizeOptionalText(image.relative_path) ||
+      normalizeOptionalText(image.relativePath) ||
+      normalizeOptionalText(image.path) ||
+      filename,
     fileName: filename,
     filename,
-    full_path: normalizeOptionalText(image.relativePath) || filename,
+    full_path:
+      normalizeOptionalText(image.full_path) ||
+      normalizeOptionalText(image.path) ||
+      normalizeOptionalText(image.relativePath) ||
+      filename,
     size: normalizeNumber(image.fileSize, 0),
     lastModified: normalizeNumber(image.lastModified),
     active,
-    selected: normalizeBoolean(image.active, true),
+    selected: normalizeBoolean(image.selected, normalizeBoolean(image.active, true)),
     visible: active,
     position: Number.isFinite(position) && position > 0 ? Math.floor(position) : 0,
     location: fileNumber,
     caption: normalizeOptionalText(image.caption) || "",
-    image_number: normalizeOptionalText(image.imageNumber) || `Bild ${fileNumber}`,
+    image_number:
+      normalizeOptionalText(image.image_number) ||
+      normalizeOptionalText(image.imageNumber) ||
+      `Bild ${fileNumber}`,
     includeCaptionInWord: selected,
     include_caption_in_word: selected,
   };
@@ -1356,8 +1406,12 @@ function isCurrentProjectFormat(raw: Record<string, unknown>): boolean {
 
 function isLegacyProjectFormat(raw: Record<string, unknown>): boolean {
   return (
-    normalizeString(raw.projectType) === LEGACY_PROJECT_TYPE &&
-    Number(raw.schemaVersion || LEGACY_PROJECT_SCHEMA_VERSION) >= LEGACY_PROJECT_SCHEMA_VERSION
+    (normalizeString(raw.projectType) === LEGACY_PROJECT_TYPE &&
+      Number(raw.schemaVersion || LEGACY_PROJECT_SCHEMA_VERSION) >=
+        LEGACY_PROJECT_SCHEMA_VERSION) ||
+    (Number(raw.schemaVersion) >= 5 &&
+      Array.isArray(raw.images) &&
+      raw.images.some((image) => image && typeof image === "object" && "path" in image))
   );
 }
 
