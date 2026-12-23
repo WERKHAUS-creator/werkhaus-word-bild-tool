@@ -109,6 +109,43 @@ test("legacy bilddaten payload is normalized to the current project schema", () 
   assert.equal(parsed.projectFile.images[0].caption, "Bestand");
 });
 
+test("WHB schemaVersion 5 images import and export with compatible fields", () => {
+  const parsed = parseBilddatenProjectFile(JSON.stringify({
+    schemaVersion: 5,
+    folder: "/project/Kontakbogen",
+    recursive: false,
+    sortOrder: "manual",
+    showCaption: true,
+    showFilename: true,
+    useWerkhausJSON: true,
+    images: [
+      {
+        order: 0,
+        path: "A_IMG_3943.jpg",
+        caption: "Revisionslappe mit sichtbaren Wasserschaden",
+        captionRuns: [],
+        imageNumber: "Bild 001",
+        selected: true,
+        annotations: [{ type: "marker", x: 0.4, y: 0.6 }],
+      },
+      { order: 1, path: "A_IMG_3944.jpg", caption: "siehe Abb 1", imageNumber: "Bild 002" },
+    ],
+  }));
+  assert.ok(parsed);
+  assert.equal(parsed.format, "legacy");
+  assert.equal(parsed.projectFile.images.length, 2);
+  assert.equal(parsed.projectFile.images[0].position, 1);
+  assert.equal(parsed.projectFile.images[0].caption, "Revisionslappe mit sichtbaren Wasserschaden");
+  assert.deepEqual(parsed.projectFile.images[0].annotations, [{ type: "marker", x: 0.4, y: 0.6 }]);
+
+  const exported = JSON.parse(exportProjectJson(parsed.projectFile));
+  assert.equal(exported.schemaVersion, 5);
+  assert.equal(exported.images[0].order, 0);
+  assert.equal(exported.images[0].path, "A_IMG_3943.jpg");
+  assert.equal(exported.images[0].imageNumber, "Bild 001");
+  assert.deepEqual(exported.images[0].annotations, [{ type: "marker", x: 0.4, y: 0.6 }]);
+});
+
 test("merge keeps matched captions, analysis, and unmatched project images", () => {
   const project = buildBilddatenProjectFile([
     { ...item("a.jpg"), caption: "Beschriftung A" },
