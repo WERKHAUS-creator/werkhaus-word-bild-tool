@@ -702,12 +702,23 @@ function initTaskpane() {
     clearProjectAutoSaveTimer();
     projectAutoSaveInFlight = true;
     const saveRevision = projectAutoSaveRevision;
+    const saveFolderHandle = currentFolderHandle;
+    const saveProjectFile = currentProjectFile;
 
     try {
-      const serializedProjectFile = serializeBilddatenProjectFile(currentProjectFile);
-      const result = await writeProjectFileToCurrentFolder(serializedProjectFile, {
-        confirmOverwrite: false,
-      });
+      const serializedProjectFile = serializeBilddatenProjectFile(saveProjectFile);
+      const result = await writeProjectFileToCurrentFolder(
+        serializedProjectFile,
+        { confirmOverwrite: false },
+        saveFolderHandle
+      );
+
+      if (currentFolderHandle !== saveFolderHandle || currentProjectFile !== saveProjectFile) {
+        if (projectAutoSaveDirty && currentFolderHandle && currentProjectFile) {
+          scheduleProjectAutoSave();
+        }
+        return;
+      }
 
       if (result === "saved") {
         projectAutoSaveDirty = projectAutoSaveRevision !== saveRevision;
@@ -827,16 +838,17 @@ function initTaskpane() {
 
   async function writeProjectFileToCurrentFolder(
     serializedProjectFile: string,
-    options: { confirmOverwrite?: boolean } = {}
+    options: { confirmOverwrite?: boolean } = {},
+    folderHandle: ProjectFolderHandle | null = currentFolderHandle
   ): Promise<"saved" | "cancelled" | "failed"> {
-    if (!currentFolderHandle) {
+    if (!folderHandle) {
       return "failed";
     }
 
     try {
       let existingFile = false;
       try {
-        await currentFolderHandle.getFileHandle(PROJECT_FILE_NAME, { create: false });
+        await folderHandle.getFileHandle(PROJECT_FILE_NAME, { create: false });
         existingFile = true;
       } catch {
         existingFile = false;
@@ -852,7 +864,7 @@ function initTaskpane() {
         }
       }
 
-      const fileHandle = await currentFolderHandle.getFileHandle(PROJECT_FILE_NAME, {
+      const fileHandle = await folderHandle.getFileHandle(PROJECT_FILE_NAME, {
         create: true,
       });
       const writable = await fileHandle.createWritable();
