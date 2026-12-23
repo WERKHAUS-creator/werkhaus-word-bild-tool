@@ -195,4 +195,7 @@ test("native folder picker requests read and write access for autosave", async (
   const taskpaneSource = await readFile(taskpaneSourceUrl, "utf8");
   assert.match(taskpaneSource, /nativeDirPicker\(\{\s*mode:\s*"readwrite"\s*\}\)/);
   assert.doesNotMatch(taskpaneSource, /nativeDirPicker\(\)/);
+  assert.match(taskpaneSource, /projectAutoSaveRevision\s*\+=\s*1/);
+  assert.match(taskpaneSource, /projectAutoSaveRevision\s*!==\s*saveRevision/);
+  assert.match(taskpaneSource, /Weitere Änderungen werden ebenfalls gespeichert/);
 });
