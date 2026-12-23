@@ -40,6 +40,7 @@ let currentProjectFile: BilddatenProjectFile | undefined;
 let projectAutoSaveTimer: number | undefined;
 let projectAutoSaveInFlight = false;
 let projectAutoSaveDirty = false;
+let projectAutoSaveRevision = 0;
 let projectLoadHydrationDepth = 0;
 const DEFAULT_PREVIEW_SIZE_PX = 120;
 const MIN_PREVIEW_SIZE_PX = 120;
@@ -663,7 +664,16 @@ function initTaskpane() {
     }
   }
 
+  function scheduleProjectAutoSave(): void {
+    clearProjectAutoSaveTimer();
+    projectAutoSaveTimer = window.setTimeout(() => {
+      projectAutoSaveTimer = undefined;
+      void flushProjectAutoSave();
+    }, PROJECT_AUTO_SAVE_DELAY_MS);
+  }
+
   function markProjectDirty(message: string): void {
+    projectAutoSaveRevision += 1;
     projectAutoSaveDirty = true;
 
     if (projectLoadHydrationDepth > 0) {
@@ -675,11 +685,8 @@ function initTaskpane() {
       return;
     }
 
-    clearProjectAutoSaveTimer();
     setStatus(withProjectWorkflowNote(message));
-    projectAutoSaveTimer = window.setTimeout(() => {
-      void flushProjectAutoSave();
-    }, PROJECT_AUTO_SAVE_DELAY_MS);
+    scheduleProjectAutoSave();
   }
 
   async function flushProjectAutoSave(): Promise<void> {
@@ -694,6 +701,7 @@ function initTaskpane() {
 
     clearProjectAutoSaveTimer();
     projectAutoSaveInFlight = true;
+    const saveRevision = projectAutoSaveRevision;
 
     try {
       const serializedProjectFile = serializeBilddatenProjectFile(currentProjectFile);
@@ -702,8 +710,13 @@ function initTaskpane() {
       });
 
       if (result === "saved") {
-        projectAutoSaveDirty = false;
-        projectAutoSaveInFlight = false;
+        projectAutoSaveDirty = projectAutoSaveRevision !== saveRevision;
+        if (projectAutoSaveDirty) {
+          setStatus(withProjectWorkflowNote("Weitere Änderungen werden ebenfalls gespeichert."));
+          scheduleProjectAutoSave();
+          return;
+        }
+
         setStatus(withProjectWorkflowNote("Projekt gespeichert."));
         return;
       }
