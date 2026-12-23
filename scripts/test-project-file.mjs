@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const projectSourceUrl = new URL("../src/taskpane/projectFile.ts", import.meta.url);
+const taskpaneSourceUrl = new URL("../src/taskpane/taskpane.ts", import.meta.url);
 
 async function loadProjectFileModule() {
   try {
@@ -188,4 +189,10 @@ test("ambiguous duplicates without a stable path remain unmatched", () => {
   assert.equal(matches.matches.length, 0);
   assert.equal(matches.unmatchedProjectImages.length, 2);
   assert.equal(matches.unmatchedItemIndexes.length, 2);
+});
+
+test("native folder picker requests read and write access for autosave", async () => {
+  const taskpaneSource = await readFile(taskpaneSourceUrl, "utf8");
+  assert.match(taskpaneSource, /nativeDirPicker\(\{\s*mode:\s*"readwrite"\s*\}\)/);
+  assert.doesNotMatch(taskpaneSource, /nativeDirPicker\(\)/);
 });
