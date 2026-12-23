@@ -28,7 +28,7 @@ const updates = [
   replaceExactly("manifest.dev.xml", `<Version>${current}</Version>`, `<Version>${next}</Version>`),
   replaceExactly("manifest.xml", `<Version>${current}</Version>`, `<Version>${next}</Version>`),
   replaceExactly("src/taskpane/projectFile.ts", `const DEFAULT_TOOL_VERSION = "${current}";`, `const DEFAULT_TOOL_VERSION = "${next}";`),
-  replaceExactly("src/support/support.html", `Version ${display(current)}`, `Version ${display(next)}`, 2),
+  replaceExactly("src/support/support.html", `Version ${display(current)}`, `Version ${display(next)}`),
 ];
 packageJson.version = next;
 lock.version = next;

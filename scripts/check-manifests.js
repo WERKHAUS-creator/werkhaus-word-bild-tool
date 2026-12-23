@@ -74,7 +74,9 @@ if (!packageLock.packages || !packageLock.packages[""] || packageLock.packages["
 }
 
 assertContains(support, `<span class="version">Version ${displayVersion(packageVersion)}</span>`, "src/support/support.html");
-assertContains(support, `WERKHAUS Word &amp; Bild · Version ${displayVersion(packageVersion)}</footer>`, "src/support/support.html");
+if ((support.split(`Version ${displayVersion(packageVersion)}`).length - 1) !== 1) {
+  throw new Error("Die Supportseite soll die Versionsnummer genau einmal anzeigen.");
+}
 assertContains(projectFileSource, `const DEFAULT_TOOL_VERSION = "${packageVersion}";`, "src/taskpane/projectFile.ts");
 
 const devIdMatch = localManifest.match(/<Id>([^<]+)<\/Id>/);

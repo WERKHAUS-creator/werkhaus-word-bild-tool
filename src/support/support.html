@@ -4,13 +4,34 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hilfe &amp; Informationen – WERKHAUS Word &amp; Bild</title>
+    <title>WERKHAUS Word &amp; Bild – Hilfe und Informationen</title>
     <style>
-      :root { color-scheme: light dark; --page: #f4f6f8; --surface: #fff; --text: #20242a; --muted: #626b77; --border: #e5e9ee; --accent: #185abd; --tint: #f1f5fb; }
+      :root {
+        color-scheme: light dark;
+        --page: #f2f1ef;
+        --surface: #fff;
+        --text: #242320;
+        --muted: #696762;
+        --border: #d8d6d2;
+        --accent: #185abd;
+        --tint: #f8f7f5;
+      }
       * { box-sizing: border-box; }
-      body { margin: 0; padding: 20px 12px 36px; background: var(--page); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif; }
+      body {
+        margin: 0;
+        padding: 20px 12px 36px;
+        background: var(--page);
+        color: var(--text);
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif;
+      }
       main { max-width: 760px; margin: auto; }
-      header, section { padding: 18px 20px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+      header, section {
+        padding: 18px 20px;
+        margin-bottom: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
       header { border-top: 3px solid var(--accent); }
       h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }
       h2 { margin: 0 0 10px; font-size: 15px; }
@@ -22,30 +43,61 @@
       a { color: var(--accent); text-underline-offset: 2px; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       .subtle { color: var(--muted); }
-      .version { display: inline-block; margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--tint); color: var(--accent); font-size: 12px; font-weight: 600; }
+      .version {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--tint);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .metadata { margin-top: 12px; color: var(--muted); font-size: 12px; }
       .help-links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; }
-      .help-links a { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-weight: 600; text-decoration: none; }
+      .help-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        font-weight: 600;
+        text-decoration: none;
+      }
       .help-links a:hover { background: var(--tint); }
       .note { padding: 10px 12px; background: var(--tint); border-radius: 8px; }
-      footer { padding: 8px 4px; color: var(--muted); font-size: 12px; }
-      @media (prefers-color-scheme: dark) { :root { --page: #1d2228; --surface: #252a31; --text: #f1f3f6; --muted: #b3bdc9; --border: #414a55; --accent: #91bbff; --tint: #303d50; } }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #1d2228;
+          --surface: #252a31;
+          --text: #f1f3f6;
+          --muted: #b3bdc9;
+          --border: #414a55;
+          --accent: #91bbff;
+          --tint: #303d50;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <h1>Hilfe &amp; Informationen</h1>
-        <p class="subtle">WERKHAUS Word &amp; Bild</p>
-        <span class="version">Version 26.17</span>
+        <h1>WERKHAUS Word &amp; Bild</h1>
+        <span class="version">Version 26.18</span>
+        <p class="metadata">Entwickelt von WERKHAUS · Projektbeginn 29.11.2026</p>
         <nav class="help-links" aria-label="Schnellzugriff">
-          <a href="#start">Kurzanleitung</a><a href="#bilddaten">Bilddaten</a>
-          <a href="#probleme">Fehlerbehebung</a><a href="#kontakt">Kontakt</a>
+          <a href="#start">Kurzanleitung</a>
+          <a href="#bilddaten">Bilddaten</a>
+          <a href="#probleme">Fehlerbehebung</a>
+          <a href="#kontakt">Kontakt</a>
         </nav>
       </header>
       <section id="start">
         <h2>In Word beginnen</h2>
         <ol>
-          <li>Öffnen Sie WERKHAUS Word &amp; Bild in Word.</li>
+          <li>Öffnen Sie den Aufgabenbereich in Word.</li>
           <li>Wählen Sie <strong>Bildordner öffnen</strong> oder <strong>Einzelbilder</strong>.</li>
           <li>Prüfen Sie Reihenfolge, Auswahl und Beschriftungen in der Bildliste.</li>
           <li>Fügen Sie die gewünschten Bilder mit oder ohne Beschriftung in Word ein.</li>
@@ -53,26 +105,27 @@
       </section>
       <section id="bilddaten">
         <h2>Bilddokumentation und Projektdatei</h2>
-        <p>Beim Öffnen eines Bildordners übernimmt das Tool nach Möglichkeit die Datei <strong>werkhaus_bilddokumentation3.json</strong> mit Reihenfolge, Bildnummern, Auswahl und Beschriftungen.</p>
-        <p>Im Bereich <strong>Bilddaten</strong> speichert <strong>Speichern</strong> den Projektstand in <strong>werkhaus_bilddaten.json</strong> oder exportiert ihn als Datei. <strong>Laden</strong> öffnet eine gespeicherte JSON-Datei, auch aus der Bilddokumentation. <strong>Infos</strong> und <strong>Beschriften</strong> blenden die entsprechenden Felder in der Bildliste ein oder aus.</p>
-        <p>Ist eine Word-Projektdatei im Bildordner vorhanden, hat sie beim erneuten Öffnen Vorrang.</p>
-        <p class="note">Die Statuszeile im Add-in nennt die Zahl der übernommenen Bilder und meldet nicht zugeordnete Einträge.</p>
+        <p><strong>werkhaus_bilddaten.json</strong> ist die gemeinsame Projektdatei für WERKHAUS Word &amp; Bild und WERKHAUS Bilddokumentation. Sie enthält Bildreihenfolge, Bildnummern, Auswahl, Beschriftungen und weitere Projektangaben. Die Bilddateien bleiben separat im Projektordner.</p>
+        <p>Beim Öffnen eines Bildordners wird die gemeinsame Datei bevorzugt geladen. Frühere Dateinamen werden weiterhin erkannt. Wenn mehrere ältere Dateien vorliegen und keine gemeinsame Datei eindeutig gekennzeichnet ist, wählt das Add-in keine davon automatisch aus; laden Sie die gewünschte Datei ausdrücklich.</p>
+        <p>Mit <strong>Speichern</strong> wird der geladene Projektstand aktualisiert oder als JSON-Datei exportiert. <strong>Laden</strong> öffnet eine vorhandene JSON-Datei. Geänderte oder fehlende Quelldateien werden vor einem direkten Speichern erkannt; ein Speichern wird dann abgebrochen, damit fremde Änderungen nicht still überschrieben werden.</p>
+        <p class="note">Die Statusmeldung nennt die Zahl der übernommenen Bilder und weist auf Einträge hin, die keiner Bilddatei zugeordnet werden konnten.</p>
       </section>
       <section id="probleme">
-        <h2>Wenn etwas nicht angezeigt wird</h2>
+        <h2>Fehlerbehebung</h2>
         <ul>
-          <li><strong>Keine Bilder:</strong> Prüfen Sie den gewählten Ordner und ob die Bilddateien darin liegen.</li>
-          <li><strong>Leere Vorschau:</strong> Öffnen Sie den Ordner erneut und prüfen Sie, ob die Bilddatei auf dem Mac lesbar ist.</li>
-          <li><strong>Beschriftung fehlt:</strong> Prüfen Sie die Statuszeile und ob Dateiname und relativer Pfad zum JSON-Eintrag passen.</li>
+          <li><strong>Keine Bilder:</strong> Prüfen Sie den ausgewählten Ordner und ob die Bilddateien darin liegen.</li>
+          <li><strong>Leere Vorschau:</strong> Öffnen Sie den Bildordner erneut und prüfen Sie, ob die Bilddatei auf dem Mac lesbar ist.</li>
+          <li><strong>Beschriftung fehlt:</strong> Prüfen Sie die Statusmeldung und die Zuordnung von Dateiname und relativem Pfad.</li>
+          <li><strong>Mehrere ältere Projektdateien:</strong> Öffnen Sie die richtige Datei ausdrücklich im Bereich <strong>Bilddaten</strong>.</li>
+          <li><strong>Änderungen werden nicht gespeichert:</strong> Laden Sie die Datei erneut und prüfen Sie, ob sie zwischenzeitlich geändert, verschoben oder gelöscht wurde.</li>
           <li><strong>Alte Oberfläche:</strong> Schließen Sie den Aufgabenbereich in Word und öffnen Sie ihn erneut.</li>
         </ul>
       </section>
       <section id="kontakt">
-        <h2>Support</h2>
-        <p>Beschreiben Sie den Arbeitsschritt, die Meldung in der Statuszeile und das erwartete Ergebnis. Ein Screenshot und die oben angezeigte Version helfen bei der Eingrenzung.</p>
-        <p><a href="mailto:hubenschmid@wh-ai.de?subject=WERKHAUS%20Word%20%26%20Bild%20Support">E-Mail an den Support</a></p>
+        <h2>Kontakt und Support</h2>
+        <p>Für eine Supportanfrage helfen die ausgeführte Aktion, die Statusmeldung und das erwartete Ergebnis. Fügen Sie nach Möglichkeit einen Screenshot und die oben angezeigte Version hinzu.</p>
+        <p><a href="mailto:hubenschmid@wh-ai.de?subject=WERKHAUS%20Word%20%26%20Bild%20Support">Support per E-Mail kontaktieren</a></p>
       </section>
-      <footer>WERKHAUS Word &amp; Bild · Version 26.17</footer>
     </main>
   </body>
 </html>
