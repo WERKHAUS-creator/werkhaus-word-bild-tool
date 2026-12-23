@@ -1,6 +1,6 @@
 {
   "name": "werkhaus-word-bild",
-  "version": "26.0.0.19",
+  "version": "26.0.0.20",
   "license": "MIT",
   "config": {
     "app_to_debug": "word",
