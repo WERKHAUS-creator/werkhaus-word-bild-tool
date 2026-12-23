@@ -198,4 +198,6 @@ test("native folder picker requests read and write access for autosave", async (
   assert.match(taskpaneSource, /projectAutoSaveRevision\s*\+=\s*1/);
   assert.match(taskpaneSource, /projectAutoSaveRevision\s*!==\s*saveRevision/);
   assert.match(taskpaneSource, /Weitere Änderungen werden ebenfalls gespeichert/);
+  assert.match(taskpaneSource, /const saveFolderHandle = currentFolderHandle/);
+  assert.match(taskpaneSource, /currentFolderHandle !== saveFolderHandle/);
 });
