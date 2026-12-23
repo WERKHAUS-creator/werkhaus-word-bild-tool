@@ -16,6 +16,8 @@ import {
 } from "./projectFile";
 import { insertSingleImageAtSelection } from "./wordInsert";
 
+declare const __BUILD_INFO__: { version: string; kind: string; time: string };
+
 type ProjectFolderHandle = {
   getFileHandle(
     name: string,
@@ -50,6 +52,10 @@ const PROJECT_AUTO_SAVE_DELAY_MS = 800;
 const naturalSortCollator = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
 
 function initTaskpane() {
+  const buildInfo = document.getElementById("buildInfo");
+  if (buildInfo) {
+    buildInfo.textContent = `WERKHAUS Word & Bild · ${__BUILD_INFO__.kind} · Version ${__BUILD_INFO__.version} · Build ${__BUILD_INFO__.time}`;
+  }
   const {
     loadAllMeta,
     loadSettings,
