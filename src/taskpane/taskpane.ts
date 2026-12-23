@@ -777,29 +777,31 @@ function initTaskpane() {
 
   async function readProjectFileFromFolderHandle(
     folderHandle: ProjectFolderHandle
-  ): Promise<"missing" | "invalid" | ProjectParseResult> {
+  ): Promise<"missing" | "invalid" | "unreadable" | ProjectParseResult> {
     const candidateNames = [PROJECT_FILE_NAME, ...LEGACY_PROJECT_FILE_NAMES];
-    let sawInvalidProjectFile = false;
 
     for (const fileName of candidateNames) {
+      let fileHandle: Awaited<ReturnType<ProjectFolderHandle["getFileHandle"]>>;
       try {
-        const fileHandle = await folderHandle.getFileHandle(fileName, { create: false });
+        fileHandle = await folderHandle.getFileHandle(fileName, { create: false });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "NotFoundError") {
+          continue;
+        }
+        return "unreadable";
+      }
+      try {
         const file = await fileHandle.getFile();
         const rawText = await file.text();
         const projectParseResult = parseBilddatenProjectFile(rawText);
         if (!projectParseResult) {
-          sawInvalidProjectFile = true;
-          continue;
+          return "invalid";
         }
 
         return projectParseResult;
       } catch {
-        continue;
+        return "unreadable";
       }
-    }
-
-    if (sawInvalidProjectFile) {
-      return "invalid";
     }
 
     return "missing";
@@ -821,8 +823,13 @@ function initTaskpane() {
       return undefined;
     }
 
-    if (projectFileResult === "invalid") {
-      return withProjectWorkflowNote(`${PROJECT_FILE_NAME} konnte nicht geladen werden.`);
+    if (projectFileResult === "invalid" || projectFileResult === "unreadable") {
+      currentFolderHandle = null;
+      clearProjectAutoSaveTimer();
+      projectAutoSaveDirty = true;
+      return withProjectWorkflowNote(
+        `${PROJECT_FILE_NAME} ist ungültig oder konnte nicht gelesen werden. Automatisches Speichern gesperrt; bitte Projektdatei prüfen und Änderungen exportieren.`
+      );
     }
 
     const result = applyProjectFileToLoadedImages(projectFileResult.projectFile);
