@@ -1157,68 +1157,32 @@ function findBestMatchingItemIndex(
   items: ImageItem[],
   usedItemIndexes: Set<number>
 ): number {
-  const candidates = buildProjectImageCandidates(projectImage);
-
   const matchLevels: Array<(item: ImageItem) => boolean> = [
     (item) => matchesRelativePath(projectImage, item),
     (item) => matchesFileNameAndMeta(projectImage, item),
-    (item) => matchesAnyCandidate(candidates.identifiers, buildItemIdentifiers(item)),
+    (item) => matchesStableKey(projectImage, item),
+    (item) => matchesFullPath(projectImage, item),
+    (item) => matchesImageHash(projectImage, item),
     (item) => matchesFileNameAndSize(projectImage, item),
     (item) => matchesFileName(projectImage, item),
   ];
 
   for (const matcher of matchLevels) {
+    const candidateIndexes: number[] = [];
     for (let index = 0; index < items.length; index += 1) {
-      if (usedItemIndexes.has(index)) {
-        continue;
-      }
-
       if (matcher(items[index])) {
-        return index;
+        candidateIndexes.push(index);
       }
+    }
+
+    // Never resolve ambiguous identifiers by directory enumeration order.
+    if (candidateIndexes.length === 1) {
+      const [index] = candidateIndexes;
+      return usedItemIndexes.has(index) ? -1 : index;
     }
   }
 
   return -1;
-}
-
-function buildProjectImageCandidates(projectImage: BilddatenProjectImage): {
-  identifiers: string[];
-} {
-  const identifiers = [
-    projectImage.image_key,
-    projectImage.image_id,
-    projectImage.image_hash,
-    projectImage.key,
-    projectImage.id,
-    projectImage.full_path,
-    projectImage.relative_path,
-    projectImage.filename,
-    projectImage.fileName,
-    projectImage.image_number,
-    projectImage.location,
-  ]
-    .map((value) => normalizeString(value))
-    .filter((value) => value.length > 0);
-
-  return { identifiers };
-}
-
-function buildItemIdentifiers(item: ImageItem): string[] {
-  return [item.key, item.hash, item.id, item.fullPath, item.relativePath, item.name]
-    .map((value) => normalizeString(value))
-    .filter((value) => value.length > 0);
-}
-
-function matchesAnyCandidate(candidates: string[], itemIdentifiers: string[]): boolean {
-  if (candidates.length === 0 || itemIdentifiers.length === 0) {
-    return false;
-  }
-
-  const normalizedCandidates = candidates.map((value) => normalizeIdentifier(value));
-  const normalizedItemIdentifiers = itemIdentifiers.map((value) => normalizeIdentifier(value));
-
-  return normalizedCandidates.some((candidate) => normalizedItemIdentifiers.includes(candidate));
 }
 
 function matchesRelativePath(projectImage: BilddatenProjectImage, item: ImageItem): boolean {
@@ -1228,6 +1192,24 @@ function matchesRelativePath(projectImage: BilddatenProjectImage, item: ImageIte
   return Boolean(
     projectRelativePath && itemRelativePath && projectRelativePath === itemRelativePath
   );
+}
+
+function matchesStableKey(projectImage: BilddatenProjectImage, item: ImageItem): boolean {
+  const projectKey = normalizeIdentifier(projectImage.key || projectImage.image_key || "");
+  const itemKey = normalizeIdentifier(item.key || "");
+  return Boolean(projectKey && itemKey && projectKey === itemKey);
+}
+
+function matchesFullPath(projectImage: BilddatenProjectImage, item: ImageItem): boolean {
+  const projectPath = normalizePath(projectImage.full_path);
+  const itemPath = normalizePath(item.fullPath);
+  return Boolean(projectPath && itemPath && projectPath === itemPath);
+}
+
+function matchesImageHash(projectImage: BilddatenProjectImage, item: ImageItem): boolean {
+  const projectHash = normalizeIdentifier(projectImage.image_hash || "");
+  const itemHash = normalizeIdentifier(item.hash || "");
+  return Boolean(projectHash && itemHash && projectHash === itemHash);
 }
 
 function matchesFileNameAndMeta(projectImage: BilddatenProjectImage, item: ImageItem): boolean {
