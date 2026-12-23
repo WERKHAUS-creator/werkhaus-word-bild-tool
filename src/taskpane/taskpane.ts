@@ -1595,7 +1595,7 @@ function initTaskpane() {
     if (typeof nativeDirPicker === "function") {
       try {
         await runWithProjectLoadSuspended(async () => {
-          const dirHandle = await nativeDirPicker();
+          const dirHandle = await nativeDirPicker({ mode: "readwrite" });
           currentFolderHandle = dirHandle;
           currentProjectFile = undefined;
           currentProjectCreatedAt = new Date().toISOString();
