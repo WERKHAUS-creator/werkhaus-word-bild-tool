@@ -1160,9 +1160,9 @@ function findBestMatchingItemIndex(
   const candidates = buildProjectImageCandidates(projectImage);
 
   const matchLevels: Array<(item: ImageItem) => boolean> = [
-    (item) => matchesAnyCandidate(candidates.identifiers, buildItemIdentifiers(item)),
     (item) => matchesRelativePath(projectImage, item),
     (item) => matchesFileNameAndMeta(projectImage, item),
+    (item) => matchesAnyCandidate(candidates.identifiers, buildItemIdentifiers(item)),
     (item) => matchesFileNameAndSize(projectImage, item),
     (item) => matchesFileName(projectImage, item),
   ];
@@ -1222,12 +1222,8 @@ function matchesAnyCandidate(candidates: string[], itemIdentifiers: string[]): b
 }
 
 function matchesRelativePath(projectImage: BilddatenProjectImage, item: ImageItem): boolean {
-  const projectRelativePath = normalizePath(
-    projectImage.relative_path || projectImage.full_path || projectImage.key || projectImage.id
-  );
-  const itemRelativePath = normalizePath(
-    item.fullPath || item.relativePath || item.key || item.name
-  );
+  const projectRelativePath = normalizePath(projectImage.relative_path);
+  const itemRelativePath = normalizePath(item.relativePath);
 
   return Boolean(
     projectRelativePath && itemRelativePath && projectRelativePath === itemRelativePath
@@ -1467,3 +1463,4 @@ function formatLocalTimestamp(date: Date): string {
   const second = String(date.getSeconds()).padStart(2, "0");
   return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
 }
+
