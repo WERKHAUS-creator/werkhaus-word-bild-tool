@@ -540,12 +540,22 @@ export function serializeBilddatenProjectFile(projectFile: BilddatenProjectFile)
     ...projectFile,
     schemaVersion: 5,
     folder: projectFile.image_folder || projectFile.folder || "",
+    alignment: projectFile.alignment || "left",
+    equalizeImages: projectFile.equalizeImages === true,
+    fontName: projectFile.fontName || "Calibri",
+    fontSize: normalizeNumber(projectFile.fontSize, 8),
+    imageQuality: normalizeNumber(projectFile.imageQuality, 95),
+    outputName: projectFile.output.output_basename || projectFile.outputName || "",
+    pages: Math.max(1, normalizeNumber(projectFile.pages, 1)),
+    quickCaptions: Array.isArray(projectFile.quickCaptions) ? projectFile.quickCaptions : [],
     recursive: projectFile.include_subfolders,
     sortOrder: projectFile.sortMode === "custom" ? "manual" : projectFile.sortMode,
     showCaption: projectFile.captions.show_caption !== false,
     showFilename: projectFile.captions.show_filename !== false,
     showDate: projectFile.captions.show_date === true,
     showTime: projectFile.captions.show_time === true,
+    startPage: Math.max(1, normalizeNumber(projectFile.startPage, 1)),
+    template: projectFile.template || "",
     useWerkhausJSON: true,
     images: projectFile.images.map((image, index) => ({
       ...image,
@@ -1411,7 +1421,9 @@ function isLegacyProjectFormat(raw: Record<string, unknown>): boolean {
         LEGACY_PROJECT_SCHEMA_VERSION) ||
     (Number(raw.schemaVersion) >= 5 &&
       Array.isArray(raw.images) &&
-      raw.images.some((image) => image && typeof image === "object" && "path" in image))
+      (typeof raw.useWerkhausJSON === "boolean" ||
+        typeof raw.sortOrder === "string" ||
+        raw.images.some((image) => image && typeof image === "object" && "path" in image)))
   );
 }
 
