@@ -1,20 +1,33 @@
 import type { ImageItem, SortMode } from "./types";
 
-export const PROJECT_FILE_NAME = "WERKHAUS Bildprojekt.json";
+export const PROJECT_FILE_NAME = "werkhaus_bilddaten.json";
 export const LEGACY_PROJECT_FILE_NAMES = [
-  "werkhaus_bilddaten.json",
+  "WERKHAUS Bildprojekt.json",
   "werkhaus_bildprojekt.json",
   "bilddaten.json",
   "werkhaus_bilddokumentation.json",
 ] as const;
 export const DOCUMENTATION_FILE_NAME = "werkhaus_bilddokumentation3.json";
 
-export function chooseProjectFileName(names: readonly string[]): string | "ambiguous" | undefined {
-  if (names.includes(PROJECT_FILE_NAME)) return PROJECT_FILE_NAME;
+export function chooseProjectFileName(
+  names: readonly string[],
+  sharedCanonical = false
+): string | "ambiguous" | undefined {
   const found = [...LEGACY_PROJECT_FILE_NAMES, DOCUMENTATION_FILE_NAME].filter((name) =>
     names.includes(name)
   );
+  if (names.includes(PROJECT_FILE_NAME)) {
+    return found.length > 0 && !sharedCanonical ? "ambiguous" : PROJECT_FILE_NAME;
+  }
   return found.length > 1 ? "ambiguous" : found[0];
+}
+
+export function isSharedProjectText(text: string): boolean {
+  try {
+    return JSON.parse(text)?.werkhaus_shared_project === 1;
+  } catch {
+    return false;
+  }
 }
 
 export function projectFileSnapshotMatches(
@@ -30,7 +43,7 @@ const LEGACY_PROJECT_SCHEMA_VERSION = 1;
 const DEFAULT_DOCUMENT_BASIS = "Blanco-Dokument";
 const DEFAULT_OUTPUT_BASENAME = "werkhaus_bildprojekt";
 const DEFAULT_PREVIEW_SIZE_PX = 120;
-const DEFAULT_TOOL_VERSION = "26.0.0.16";
+const DEFAULT_TOOL_VERSION = "26.0.0.17";
 
 const DEFAULT_ANALYSIS_PROFILES = {
   allgemein: {
@@ -568,6 +581,7 @@ export function exportProjectJson(projectFile: BilddatenProjectFile): string {
 export function serializeBilddatenProjectFile(projectFile: BilddatenProjectFile): string {
   const compatible: Record<string, unknown> = {
     ...projectFile,
+    werkhaus_shared_project: 1,
     schemaVersion: 5,
     folder: projectFile.image_folder || projectFile.folder || "",
     alignment: projectFile.alignment || "left",

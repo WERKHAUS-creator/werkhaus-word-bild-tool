@@ -72,6 +72,7 @@ body {
   color: var(--color-muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .section {
@@ -1042,18 +1043,18 @@ input[type="number"].pos-input {
   --radius-lg: 12px;
   --color-brand-green: #247c46;
   --color-surface: #ffffff;
-  --color-surface-muted: #f8f9fb;
-  --color-border: #d5dae2;
-  --color-border-soft: #e5e9ee;
-  --color-text: #20242a;
-  --color-muted: #626b77;
+  --color-surface-muted: #f8f7f5;
+  --color-border: #d8d6d2;
+  --color-border-soft: #e7e5e1;
+  --color-text: #242320;
+  --color-muted: #696762;
   --color-focus: #185abd;
-  --color-hover: #f2f5f9;
-  --color-active: #e8eef7;
-  --wk-page-bg: #f4f6f8;
+  --color-hover: #f1f0ed;
+  --color-active: #e8e7e3;
+  --wk-page-bg: #f2f1ef;
   --wk-primary: #185abd;
   --wk-primary-dark: #124a9b;
-  --wk-secondary: #344d6b;
+  --wk-secondary: #4b4a47;
   --wk-secondary-border: var(--color-border);
   --wk-secondary-hover: var(--color-hover);
   --wk-secondary-active: var(--color-active);
@@ -1074,7 +1075,7 @@ body {
   padding: 12px;
   margin-bottom: 10px;
   border-color: var(--color-border-soft);
-  box-shadow: 0 1px 3px rgba(20, 37, 64, 0.035);
+  box-shadow: 0 1px 3px rgba(35, 33, 29, 0.035);
 }
 
 .section-global-actions {

@@ -35,6 +35,7 @@ const {
   PROJECT_SCHEMA,
   PROJECT_FILE_NAME,
   chooseProjectFileName,
+  isSharedProjectText,
   projectFileSnapshotMatches,
   buildBilddatenProjectFile,
   exportProjectJson,
@@ -52,10 +53,13 @@ const requiredRoots = [
 ];
 
 test("shared project file takes precedence and ambiguous older files are not chosen", () => {
-  assert.equal(PROJECT_FILE_NAME, "WERKHAUS Bildprojekt.json");
+  assert.equal(PROJECT_FILE_NAME, "werkhaus_bilddaten.json");
   assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json"]), "werkhaus_bilddokumentation3.json");
-  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", "werkhaus_bilddaten.json"]), "ambiguous");
-  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", PROJECT_FILE_NAME]), PROJECT_FILE_NAME);
+  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", "werkhaus_bildprojekt.json"]), "ambiguous");
+  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", PROJECT_FILE_NAME]), "ambiguous");
+  assert.equal(chooseProjectFileName(["werkhaus_bilddokumentation3.json", PROJECT_FILE_NAME], true), PROJECT_FILE_NAME);
+  assert.equal(isSharedProjectText('{"werkhaus_shared_project":1}'), true);
+  assert.equal(isSharedProjectText('{broken'), false);
 });
 
 test("saving rejects missing snapshots and external file changes", () => {

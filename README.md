@@ -6,9 +6,9 @@ Die Taskpane-Oberfläche nutzt ein kompaktes Layout für Word auf macOS und Wind
 
 ## Gemeinsame Projektdatei
 
-`WERKHAUS Bildprojekt.json` ist die gemeinsame Projektdatei pro Bildordner. Sie enthält Bildverweise, Auswahl, Reihenfolge, Beschriftungen sowie weitere Projekt- und Bilddaten; die eigentlichen Bilddateien bleiben separat im Ordner.
+`werkhaus_bilddaten.json` ist die gemeinsame Projektdatei pro Bildordner. Sie enthält Bildverweise, Auswahl, Reihenfolge, Beschriftungen sowie weitere Projekt- und Bilddaten; die eigentlichen Bilddateien bleiben separat im Ordner.
 
-Die Datei wird bevorzugt geladen. Die früheren Namen `werkhaus_bilddokumentation3.json`, `werkhaus_bilddokumentation.json`, `werkhaus_bilddaten.json`, `werkhaus_bildprojekt.json` und `bilddaten.json` werden weiterhin erkannt. Gibt es mehrere ältere Dateien und noch keine gemeinsame Datei, wird keine automatisch gewählt; eine Datei muss ausdrücklich geladen werden. Die alten Dateien werden beim Umstieg nicht überschrieben.
+Die Datei wird bevorzugt geladen. Die früheren Namen `werkhaus_bilddokumentation3.json`, `werkhaus_bilddokumentation.json`, `WERKHAUS Bildprojekt.json`, `werkhaus_bildprojekt.json` und `bilddaten.json` werden weiterhin erkannt. Gibt es mehrere ältere Dateien ohne eindeutig gekennzeichnete gemeinsame Datei, wird keine automatisch gewählt; eine Datei muss ausdrücklich geladen werden. Die alten Dateien werden beim Umstieg nicht überschrieben.
 
 Beim direkten Schreibzugriff wird vor dem Speichern geprüft, ob die gemeinsame Datei seit dem Laden verändert wurde. Bei einer Abweichung wird das Überschreiben gesperrt. Diese Prüfung ist keine Sperre für gleichzeitige Schreibvorgänge; beide Programme sollten dieselbe Projektdatei nicht gleichzeitig bearbeiten.
 
@@ -35,7 +35,7 @@ Wichtige Regel:
 Wenn der Ordner über einen schreibbaren Handle verfügbar ist:
 
 - Änderungen werden mit kurzer Verzögerung automatisch gespeichert.
-- Es wird `WERKHAUS Bildprojekt.json` direkt im Ordner aktualisiert.
+- Es wird `werkhaus_bilddaten.json` direkt im Ordner aktualisiert.
 
 Wenn kein direkter Schreibzugriff verfügbar ist:
 

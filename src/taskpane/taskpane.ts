@@ -11,6 +11,7 @@ import {
   PROJECT_FILE_NAME,
   buildBilddatenProjectFile,
   chooseProjectFileName,
+  isSharedProjectText,
   projectFileSnapshotMatches,
   getSuggestedProjectFileName,
   matchProjectImagesToItems,
@@ -62,15 +63,10 @@ function initTaskpane() {
   const buildInfo = document.getElementById("buildInfo");
   if (buildInfo) {
     const { version } = require("../../package.json");
-    const isLocalBuild =
-      window.location.protocol === "file:" ||
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1";
-    const buildKind = isLocalBuild ? "Test" : "Produktiv";
     const versionParts = version.split(".");
     const displayVersion =
       versionParts.length === 4 ? `${versionParts[0]}.${versionParts[3]}` : version;
-    buildInfo.textContent = `WERKHAUS Word & Bild · ${buildKind} · Version ${displayVersion} · Geladen ${new Date().toISOString()}`;
+    buildInfo.textContent = `Version ${displayVersion}`;
   }
   const {
     loadAllMeta,
@@ -830,13 +826,18 @@ function initTaskpane() {
       }
       available.set(fileName, fileHandle);
     }
-    const selected = chooseProjectFileName([...available.keys()]);
+    let commonText: string | null = null;
     try {
       const common = available.get(PROJECT_FILE_NAME);
-      projectDiskSnapshots.set(folderHandle, common ? await (await common.getFile()).text() : null);
+      commonText = common ? await (await common.getFile()).text() : null;
+      projectDiskSnapshots.set(folderHandle, commonText);
     } catch {
       return "unreadable";
     }
+    const selected = chooseProjectFileName(
+      [...available.keys()],
+      commonText !== null && isSharedProjectText(commonText)
+    );
     if (!selected) return "missing";
     if (selected === "ambiguous") return "ambiguous";
     try {
@@ -934,6 +935,22 @@ function initTaskpane() {
           setStatus("Speichern abgebrochen.");
           return "cancelled";
         }
+      }
+
+      // The former Word file has the same name as the shared format. Preserve
+      // its original bytes before the first conversion to the shared format.
+      if (existingText !== null && !isSharedProjectText(existingText)) {
+        const backupName = `werkhaus_bilddaten_vor_umstellung_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.json`;
+        try {
+          await folderHandle.getFileHandle(backupName, { create: false });
+          throw new Error("Sicherungsdatei existiert bereits.");
+        } catch (error) {
+          if (!(error instanceof DOMException && error.name === "NotFoundError")) throw error;
+        }
+        const backup = await folderHandle.getFileHandle(backupName, { create: true });
+        const backupWriter = await backup.createWritable();
+        await backupWriter.write(existingText);
+        await backupWriter.close();
       }
 
       const fileHandle = await folderHandle.getFileHandle(currentProjectStorageFileName, {
@@ -1888,7 +1905,12 @@ function initTaskpane() {
           )
         )
         .filter((file): file is File => Boolean(file));
-      const selected = chooseProjectFileName(candidates.map((file) => file.name));
+      const common = candidates.find((file) => file.name === PROJECT_FILE_NAME);
+      const commonText = common ? await readProjectFileText(common) : "";
+      const selected = chooseProjectFileName(
+        candidates.map((file) => file.name),
+        isSharedProjectText(commonText)
+      );
       if (selected === "ambiguous") {
         setStatus(
           "Mehrere ältere Projektdateien gefunden. Bitte die gewünschte Datei über Laden auswählen."
