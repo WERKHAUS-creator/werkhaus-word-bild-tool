@@ -37,6 +37,7 @@ type ProjectFolderHandle = {
 // Nur bei nachgewiesenem Fehler an diesen Pfaden aendern.
 let imageItems: ImageItem[] = [];
 let currentFolderHandle: ProjectFolderHandle | null = null;
+let currentProjectStorageFileName = PROJECT_FILE_NAME;
 let currentProjectCreatedAt = new Date().toISOString();
 let currentProjectFile: BilddatenProjectFile | undefined;
 let projectAutoSaveTimer: number | undefined;
@@ -791,6 +792,7 @@ function initTaskpane() {
     folderHandle: ProjectFolderHandle
   ): Promise<"missing" | "invalid" | "unreadable" | ProjectParseResult> {
     const candidateNames = [PROJECT_FILE_NAME, ...LEGACY_PROJECT_FILE_NAMES];
+    currentProjectStorageFileName = PROJECT_FILE_NAME;
 
     for (const fileName of candidateNames) {
       let fileHandle: Awaited<ReturnType<ProjectFolderHandle["getFileHandle"]>>;
@@ -810,6 +812,7 @@ function initTaskpane() {
           return "invalid";
         }
 
+        currentProjectStorageFileName = fileName;
         return projectParseResult;
       } catch {
         return "unreadable";
@@ -867,7 +870,7 @@ function initTaskpane() {
     try {
       let existingFile = false;
       try {
-        await folderHandle.getFileHandle(PROJECT_FILE_NAME, { create: false });
+        await folderHandle.getFileHandle(currentProjectStorageFileName, { create: false });
         existingFile = true;
       } catch {
         existingFile = false;
@@ -875,7 +878,7 @@ function initTaskpane() {
 
       if (existingFile && options.confirmOverwrite !== false) {
         const overwrite = window.confirm(
-          `${PROJECT_FILE_NAME} existiert bereits. Soll die Datei überschrieben werden?`
+          `${currentProjectStorageFileName} existiert bereits. Soll die Datei überschrieben werden?`
         );
         if (!overwrite) {
           setStatus("Speichern abgebrochen.");
@@ -883,7 +886,7 @@ function initTaskpane() {
         }
       }
 
-      const fileHandle = await folderHandle.getFileHandle(PROJECT_FILE_NAME, {
+      const fileHandle = await folderHandle.getFileHandle(currentProjectStorageFileName, {
         create: true,
       });
       const writable = await fileHandle.createWritable();
@@ -891,7 +894,7 @@ function initTaskpane() {
       await writable.close();
       return "saved";
     } catch (error) {
-      console.error(`Fehler beim Speichern von ${PROJECT_FILE_NAME}:`, error);
+      console.error(`Fehler beim Speichern von ${currentProjectStorageFileName}:`, error);
       setStatus("Direkter Schreibzugriff nicht verfügbar. Export erforderlich.");
       return "failed";
     }
