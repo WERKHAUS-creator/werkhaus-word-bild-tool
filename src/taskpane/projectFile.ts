@@ -1445,4 +1445,3 @@ function formatLocalTimestamp(date: Date): string {
   const second = String(date.getSeconds()).padStart(2, "0");
   return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
 }
-
