@@ -16,7 +16,7 @@ import {
 } from "./projectFile";
 import { insertSingleImageAtSelection } from "./wordInsert";
 
-declare const __BUILD_INFO__: { version: string; kind: string; time: string };
+declare const require: (moduleName: string) => { version: string };
 
 type ProjectFolderHandle = {
   getFileHandle(
@@ -54,7 +54,13 @@ const naturalSortCollator = new Intl.Collator("de", { numeric: true, sensitivity
 function initTaskpane() {
   const buildInfo = document.getElementById("buildInfo");
   if (buildInfo) {
-    buildInfo.textContent = `WERKHAUS Word & Bild · ${__BUILD_INFO__.kind} · Version ${__BUILD_INFO__.version} · Build ${__BUILD_INFO__.time}`;
+    const { version } = require("../../package.json");
+    const isLocalBuild =
+      window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const buildKind = isLocalBuild ? "Test" : "Produktiv";
+    buildInfo.textContent = `WERKHAUS Word & Bild · ${buildKind} · Version ${version} · Geladen ${new Date().toISOString()}`;
   }
   const {
     loadAllMeta,
